@@ -89,7 +89,7 @@ const short = (t: string) => t.split(/[:.](?:\s|$)/)[0];
                   <p class="spec-sum">{l.title !== nameOf(l) && <strong class="spec-title">{l.title}. </strong>}{l.summary}</p>
                   {l.install && (
                     <p class="spec-install">
-                      <code class="meta">{l.install}</code>
+                      <code class="cmd">{l.install}</code>
                       <button class="copy needs-js" type="button" data-copy={l.install}>Copy</button>
                       <span class="sr-only" role="status" data-copied></span>
                     </p>

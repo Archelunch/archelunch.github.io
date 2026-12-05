@@ -323,7 +323,6 @@ html.viewing { overflow: hidden; }
   margin-top: var(--s4);
   max-width: 27em;
   font-size: var(--lead);
-  font-style: italic;
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -389,14 +388,8 @@ html.viewing { overflow: hidden; }
 /* Close, again, in the foot: on a phone it is where the thumb is */
 .turn-close { display: none; }
 
-/* a machine's name as a work's title: Plex, matched to Garamond's x-height */
-.leaf-title.is-machine {
-  font-family: var(--mono);
-  font-weight: 400;
-  letter-spacing: 0;
-  font-size-adjust: ex-height 0.4;
-  overflow-wrap: anywhere;
-}
+/* a machine's name as a work's title: long and unbroken, so it may break anywhere */
+.leaf-title.is-machine { overflow-wrap: anywhere; }
 
 /* the big leaf, from 1024px: the plate takes two thirds */
 @media (min-width: 1024px) {

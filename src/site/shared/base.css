@@ -5,13 +5,17 @@
  * 1-bit Atkinson print and dissolves into colour. The retro lives in the rendering (dithered plates,
  * hatching, the 2px bit grid, the dissolve), never in the type.
  *
- * Two families. EB Garamond for everything a person wrote; IBM Plex Mono for every string a
- * machine would write (dates, counts, addresses, install lines, code).
- * Sizes: desktop 14 small · 15 code · 19 body · 22 lead · 43 title · 94 display;
- *        phone   13 code · 14 small · 19 · 22 · 32 · 44.
- * Roles: .meta (Plex, small) .label (caps, small) .body .lead .title .display, and the
- * section head (title size, italic 400). Garamond weights come from --w-text / --w-strong,
- * which an ink wall raises a little (light type on dark reads thinner); Plex is always 400/500.
+ * One book face, in three voices, and a machine's face for code alone:
+ *  - EB Garamond roman: everything a reader reads (text, titles, names, numbers);
+ *  - EB Garamond italic: the small print round it (kinds, dates, counts, addresses, labels),
+ *    the section heads, captions and quotations;
+ *  - EB Garamond capitals, spaced: the realms' names and the wordmark, nothing else;
+ *  - IBM Plex Mono: code (listings, install lines), and only code.
+ * Sizes: 18 small · 16 code · 21 body · 25 lead · title · display.
+ * Roles: .meta and .label (the small print: italic, small) .body .lead .title .display, and
+ * the section head (title size, italic 400). Garamond weights are two, --w-text / --w-strong,
+ * which an ink wall raises a little (light type on dark reads thinner); Plex is 400, and 500
+ * for the names in a listing.
  */
 
 /* Plex Mono has no box-drawing glyphs, and the browser's own fallback is not monospaced, so
@@ -54,11 +58,10 @@
   --serif: 'EB Garamond Variable', 'EB Garamond Fallback', serif;
   --mono: 'IBM Plex Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* type sizes: six a page. Garamond's x-height is small, so the text sizes run large:
-     16 / 21 / 25, with the capitals of a label a pixel under the small size */
-  --small: 1rem;
+  /* type sizes. Garamond's x-height is small, so the text sizes run large: 18 / 21 / 25, and
+     the small print, in italic, is 18 so it reads as clearly as the 16 of the code beside it */
+  --small: 1.125rem;
   --code: 1rem;
-  --label: 0.9375rem;
   /* an older name, kept as an alias: the home page uses it */
   --meta: var(--small);
   --body: 1.3125rem;
@@ -178,20 +181,22 @@ button { font: inherit; color: inherit; }
 
 /* ———————————————————— type roles ———————————————————— */
 
-.meta {
-  font-family: var(--mono);
+.meta, .label {
+  font-family: var(--serif);
   font-size: var(--small);
-  font-weight: 400;
+  font-style: italic;
+  font-weight: var(--w-text);
   line-height: 1.4;
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
-.label {
-  font-family: var(--serif);
-  font-size: var(--label);
-  font-weight: var(--w-strong);
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* code, and only code, in the machine's face */
+.cmd {
+  font-family: var(--mono);
+  font-size: var(--code);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .body {
   font-size: var(--body);
@@ -443,7 +448,6 @@ button { font: inherit; color: inherit; }
 .rh-toc-l { list-style: none; margin: 0; padding: 0; }
 .rh-toc-l li { display: flex; align-items: baseline; gap: var(--s2); padding-block: var(--s1); }
 .rh-toc-l a { min-width: 0; padding-block: 0.35rem; text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: break-word; }
-.rh-toc-l a.is-machine { font-family: var(--mono); font-weight: 500; font-size-adjust: ex-height 0.4; }
 .rh-lead { flex: 1 1 2rem; height: 2px; background: var(--dots) left bottom / 6px 2px repeat-x; }
 .rh-toc-l .meta { flex: none; }
 @media (max-width: 760px) {

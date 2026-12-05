@@ -124,7 +124,7 @@
   text-wrap: pretty;
 }
 /* a machine's name (a package, a repository) in the machine's hand */
-.tp-t.is-machine { font-family: var(--mono); font-weight: 500; overflow-wrap: anywhere; }
+.tp-t.is-machine { overflow-wrap: anywhere; }
 /* the title answers for the whole work: picture, label and row */
 .tp-t::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .tp-t:focus-visible { outline: none; }
@@ -251,7 +251,7 @@
 .tp-gauge-row .meta { font-weight: 500; white-space: nowrap; }
 .tp-of { font-weight: 400; }
 .tp-fig-then { margin-top: var(--s2); font-style: italic; }
-.tp-fig-who { font-family: var(--mono); font-weight: 500; font-size-adjust: ex-height 0.4; overflow-wrap: anywhere; }
+.tp-fig-who { font-weight: var(--w-strong); overflow-wrap: anywhere; }
 
 /* across the whole width: the head and the way in on the left, the saving and the models beside */
 @media (min-width: 1024px) {

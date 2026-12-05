@@ -189,7 +189,7 @@ export interface BodyIn {
   bridge?: { toward: Realm; pull: number };
   /** realms of thread partners outside this work's own realm */
   partnerRealms: Realm[];
-  /** the title the map shows, and whether it is a machine's name (set in the mono) */
+  /** the title the map shows, and whether it is a machine's name (it breaks only after its hyphens) */
   title: string;
   machine: boolean;
   /** its place in its realm, newest first */
@@ -203,14 +203,8 @@ const bearingTo = (a: Pt, b: Pt) => Math.atan2(b.y - a.y, b.x - a.x);
 /* ———————————————————— the type, estimated ———————————————————— */
 
 const NARROW = new Set([...'iljtfr.,:;’\'!|()[]- ']);
-/** Plex Mono's advance, and its scale when set to Garamond's x-height (font-size-adjust: ex-height 0.4) */
-const MONO = 0.6;
-const MONO_ADJ = 0.4 / 0.516;
-/** a machine's name wraps narrower than words do, at this share of the widest line */
-export const MACHINE_W = 0.68;
-/** a line's width in units: Plex Mono advances 0.6em; Garamond is estimated a little generously, letter by letter */
-export function textW(s: string, size: number, mono = false, track = 0, adjust = false) {
-  if (mono) return s.length * (MONO * (adjust ? MONO_ADJ : 1) + track) * size;
+/** a line's width in units: Garamond, estimated a little generously, letter by letter */
+export function textW(s: string, size: number, track = 0) {
   let w = 0;
   for (const c of s) {
     let a = 0.45;
@@ -225,16 +219,16 @@ export function textW(s: string, size: number, mono = false, track = 0, adjust =
 }
 
 /**
- * A title's box. Words wrap to the widest line, balanced; a machine's name is narrower still
- * and breaks only after its hyphens (dspy-/repl), as the browser will break it.
+ * A title's box. Words wrap to the widest line, balanced; a machine's name has no spaces and
+ * breaks only after its hyphens (dspy-/repl), as the browser will break it.
  */
 export function labelSize(f: FrameSpec, title: string, machine: boolean) {
   const z = f.sizes;
   const size = z.label;
   if (machine) {
-    const max = z.maxW * MACHINE_W;
+    const max = z.maxW;
     const parts = title.split(/(?<=[-_])/);
-    const wOf = (s: string) => textW(s, size, true, 0, true);
+    const wOf = (s: string) => textW(s, size);
     // the fewest lines that fit, each break placed to make the widest line the narrowest
     let best: string[] = [title];
     for (let n = 1; n <= parts.length; n++) {
@@ -265,8 +259,8 @@ export function labelSize(f: FrameSpec, title: string, machine: boolean) {
 export function signRect(f: FrameSpec, realm: Realm, text: { name: string; count: string; door: string }): Rect {
   const z = f.sizes;
   const n = z.name[realm];
-  const nameW = textW(text.name.toUpperCase(), n, false, 0.12) + 0.12 * n;
-  const countW = textW(text.count, z.count, true);
+  const nameW = textW(text.name.toUpperCase(), n, 0.12) + 0.12 * n;
+  const countW = textW(text.count, z.count);
   const doorW = textW(text.door, z.door) + 2.9 * z.door;
   const c = f.signs[realm];
   const w = f.stack ? Math.max(nameW, countW, doorW) : Math.max(nameW, countW + z.signGap + doorW);

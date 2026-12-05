@@ -1,6 +1,6 @@
 /*
- * CODE: the parts catalogue. Squared paper, a ruled sheet of specimens, the machine's type set
- * one size up for names (Plex Mono at lead size, its only appearance that large). A specimen
+ * CODE: the parts catalogue. Squared paper, a ruled sheet of specimens, each named in the book
+ * face at lead size; the machine's face is kept for the code itself. A specimen
  * reads top to bottom: name and kind, the listing, what it is, the install line (packages
  * only), and one line of facts. A card shows a listing whole up to --rows lines and stops at a
  * whole line after that; the viewer has the rest. The code is the picture, so it gets the width.
@@ -68,11 +68,9 @@ html.realm-code {
   padding-bottom: var(--s2);
 }
 .spec-name {
-  font-family: var(--mono);
   font-size: var(--lead);
-  font-weight: 400;
+  font-weight: var(--w-strong);
   line-height: 1.25;
-  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 /* the name opens the work; its hit area is at least 44px tall */

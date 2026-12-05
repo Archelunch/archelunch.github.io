@@ -167,7 +167,7 @@ const sizeVars = (id: FrameId) => {
   const f = FRAMES[id], z = f.sizes;
   const v: Record<string, number> = {
     W: f.W, H: f.H, S: f.S,
-    label: z.label, lh: z.lineH, 'label-max': z.maxW,
+    'mk-t': z.label, lh: z.lineH, 'mk-t-max': z.maxW,
     count: z.count, door: z.door, 'door-h': z.doorH, 'sign-gap': z.signGap,
     year: z.year, legend: z.legend,
     'lg-w': f.legend.w, 'lg-h': f.legend.h,
@@ -319,7 +319,7 @@ const client = {
   </div>
 
   <details class="index">
-    <summary><span class="ix-sum">List all <span class="meta">{ordered.length}</span> works</span></summary>
+    <summary><span class="ix-sum">List all {ordered.length} works</span></summary>
     <div class="ix-cols">
       {realms.map((r) => (
         <section class="ix-realm" aria-labelledby={`ix-${r.id}`}>

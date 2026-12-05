@@ -1,7 +1,7 @@
 ---
 /**
- * Everything inside <head> for an Atlas page: meta, the two families (the three faces a first
- * screen needs are preloaded), the shared world (base.css), the js class, the remembered print
+ * Everything inside <head> for an Atlas page: meta, the two families (Garamond's roman and
+ * italic are preloaded; Plex, for code only, loads where code is shown), the shared world (base.css), the js class, the remembered print
  * view (colour is the default), the hatchings, and the tiles of the 1-bit dissolve between pages.
  * Usage: <head><Head title="…" description="…" /></head>
  */
@@ -10,7 +10,6 @@ import '@fontsource-variable/eb-garamond/wght-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import ebgRoman from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url';
 import ebgItalic from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-italic.woff2?url';
-import plex400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import './base.css';
 import { hatchCss } from './bits';
 
@@ -63,7 +62,6 @@ const bitsCss = `@keyframes atlas-bits{${frames.join('')}}`;
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="preload" href={ebgRoman} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={ebgItalic} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={plex400} as="font" type="font/woff2" crossorigin />
 <script is:inline>
   document.documentElement.classList.add('js');
   try { if (localStorage.getItem('atlas-plates') === 'print') document.documentElement.classList.add('in-print'); } catch (e) {}

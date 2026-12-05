@@ -40,14 +40,11 @@
   text-indent: calc(-1 * (var(--gutter) + (var(--i, 0) + 2) * 1ch));
 }
 .lst .tk-kw { color: var(--tk-kw); }
-.lst .tk-str { color: var(--tk-str); font-style: italic; }
-/* the commentary in the book face, matched to Plex's x-height (0.516), so the line keeps its size */
+.lst .tk-str { color: var(--tk-str); }
+/* the commentary: Plex like the rest of the code, told apart by its ink alone */
 .lst .tk-com {
   color: var(--tk-com);
-  font-family: var(--serif);
-  font-style: italic;
   font-weight: 400;
-  font-size-adjust: ex-height 0.516;
 }
 .lst .tk-fn { font-weight: 500; }
 /* a diagram never wraps, and its rules should nearly meet from line to line */

@@ -137,8 +137,9 @@
   left: var(--x);
   top: var(--y);
   translate: -50% -50%;
-  font-family: var(--mono);
   font-size: calc(var(--year) * var(--u));
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
@@ -290,8 +291,8 @@
   position: absolute;
   display: block;
   width: max-content;
-  max-width: calc(var(--label-max) * var(--u));
-  font-size: calc(var(--label) * var(--u));
+  max-width: calc(var(--mk-t-max) * var(--u));
+  font-size: calc(var(--mk-t) * var(--u));
   font-weight: var(--w-strong);
   line-height: var(--lh);
   text-wrap: balance;
@@ -304,10 +305,6 @@
   width: calc(var(--lbw) * var(--u));
   text-align: var(--lba);
 }
-/* a machine's name (a package, a repository) in the machine's hand, at the serif's x-height,
-   breaking only after its hyphens */
-.mk-label.is-machine { max-width: calc(var(--label-max) * 0.68 * var(--u)); font-size-adjust: ex-height 0.4; }
-.mk-label.is-machine, .ix-list .is-machine { font-family: var(--mono); font-weight: 500; }
 .mk.lb-measure .mk-label { visibility: hidden; left: 0; top: 0; translate: none; }
 .mk.lb-l .mk-label { text-align: right; }
 .mk.lb-c .mk-label { text-align: center; }

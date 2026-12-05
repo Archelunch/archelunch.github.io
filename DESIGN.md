@@ -40,21 +40,15 @@ typography:
     fontSize: "1.3125rem"
     fontWeight: 400
     lineHeight: 1.5
-  label:
-    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
-    fontSize: "0.9375rem"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "0.08em"
-    textTransform: uppercase
   meta:
-    fontFamily: "IBM Plex Mono, Menlo, Consolas, monospace"
-    fontSize: "0.875rem"
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "1.125rem"
     fontWeight: 400
+    fontStyle: italic
     lineHeight: 1.4
   code:
     fontFamily: "IBM Plex Mono, Menlo, Consolas, monospace"
-    fontSize: "0.9375rem"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
 rounded:
@@ -80,7 +74,7 @@ components:
   plate: "A picture in a double plate mark. True colour at rest; enters once as its Atkinson print and dissolves to colour."
   listing: "A README excerpt highlighted at build time in two-colour printing, with a hatched tractor margin."
   viewer: "A dialog: the plate on two thirds, the label on one third. Deep-linked by hash; Back closes it; optional 'Run it live' embed."
-  wall-label: "A short rule, the title, the medium in italic and the date in mono, then the summary."
+  wall-label: "A short rule, the title, the medium and the date in italic, then the summary."
   exhibit: "On the Models page: a measurement from a model card inside the double plate mark. Gauges: the base model's median is a hatched box, the same length in every row; the model's own is the ink inside it; accuracy always beside it."
 ---
 
@@ -99,10 +93,10 @@ The owner's brief is "simple visuals, abstract/retro, meta-classic". It is met a
 - **Rubric** `#bf3513`: the one red, 5:1. It marks only the newest work, the current place and a lit thread.
   - Over the Code page's squared paper, use the deeper `#a82e10`, which holds 4.79:1 where grid lines cross.
   - On the Art ink wall, use `#f0704a`, which reads 5:1.
-- **Code inks**, in listings only:
+- **Code inks**, in listings only, all in upright Plex:
   - keywords and numbers: deep rubric `#a82e10`;
-  - strings: italic blue-black `#2d4a6e`;
-  - comments: EB Garamond italic in `#6b5444`.
+  - strings: blue-black `#2d4a6e`;
+  - comments: `#6b5444`.
 
   Every one reaches at least 4.5:1 on both papers.
 - **Media are shown in true colour at rest.** The 1-bit print is an entrance and an option, never a veil.
@@ -113,34 +107,40 @@ The owner's brief is "simple visuals, abstract/retro, meta-classic". It is met a
 
 ## Typography
 
-There are two families:
-- **EB Garamond Variable** for everything a person wrote.
-- **IBM Plex Mono** for everything a machine would write: dates, counts, addresses, install lines and code. Box-drawing glyphs are borrowed from a local mono at Plex's advance.
+One book face in three voices, and a machine's face for code alone. Every other look was cut: no tracked small capitals for labels, no mono for dates, counts or names, no italic inside code.
+
+- **EB Garamond roman:** everything a reader reads: text, titles, names (a package or a model too: `dspy-repl` is a name like any other), and numbers.
+- **EB Garamond italic:** the small print round it (kinds, dates, counts, addresses, labels, the terms of a list of facts), the section heads, captions, legends and quotations. Never a whole paragraph of prose.
+- **EB Garamond capitals, spaced:** the realms' names and the wordmark, nothing else.
+- **IBM Plex Mono:** code, and only code: listings, install lines, and the key to the listings. Upright 400, with 500 for the names in a listing.
+
+Two Garamond weights: 400 for text, 500 for titles and names (raised to 440 and 540 on the ink wall).
 
 The scale has six sizes:
 
 | Size | Desktop | Phone |
 |---|---|---|
-| small | 16 | 16 |
-| label (caps) | 15 | 15 |
+| small (the italic small print) | 18 | 18 |
 | code | 16 | 14 |
 | body | 21 | 21 |
 | lead | 25 | 25 |
 | title | 50 | 36 |
 | display | 94 | 44 |
 
+On the map every size is in the chart's units instead, at 16px or more at its smallest.
+
 ### Hierarchy
-- **Display:** a realm's name, in caps tracked at 0.05em.
+- **Display:** a realm's name, in caps tracked at 0.06em.
 - **Title:** a work. **Section:** a group of works, at the same size but in italic 400, so the two never collide.
-- **Lead:** blurbs, deks and work names in lists. **Body:** summaries and labels.
-- **Label:** caps at 0.08em. **Meta:** Plex.
-- A machine name (`dspy-repl`) is set in Plex with `font-size-adjust: ex-height 0.4`, so it matches the serif's x-height.
+- **Lead:** blurbs, deks and work names in lists, upright. **Body:** summaries and labels.
+- **Small print** (`.meta`, `.label`): italic at the small size, tabular figures. In a table of measurements the numbers stand upright.
 
 ### Named Rules
+- If it is not code, it is Garamond.
 - Measures are set in `em`, never Garamond `ch`, which runs about 25% wide. Use 27em for prose and deks.
-- On the ink wall, Garamond weights step up (440 for text, 540 for strong) with 0.005em tracking. Plex stays at 400 and 500.
+- On the ink wall, Garamond weights step up (440 for text, 540 for strong) with 0.005em tracking.
 - Curly quotes are applied at render time.
-- A metric-matched Times fallback avoids reflow while the fonts load. Three faces are preloaded.
+- A metric-matched Times fallback avoids reflow while the fonts load. Garamond's roman and italic are preloaded; Plex loads only where code is shown.
 
 ## Layout
 
