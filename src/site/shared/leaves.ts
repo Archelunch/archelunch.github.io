@@ -62,7 +62,7 @@ export interface Leaf {
   live?: Live;
   /** a picture's own width / height */
   ratio?: number;
-  /** its title is a machine's name (a package or a repository), set in Plex */
+  /** its title is a machine's name (a package, a repository or a model), set in Plex */
   machine: boolean;
 }
 
@@ -134,7 +134,7 @@ export function getLeaves(): Promise<Leaf[]> {
           threads,
           live: LIVE[w.slug],
           ratio: meta ? meta.width / meta.height : undefined,
-          machine: REALM_OF[d.kind] === 'code' && /^[a-z0-9]+(?:[-_.][a-z0-9]+)*$/i.test(d.title),
+          machine: (REALM_OF[d.kind] === 'code' || REALM_OF[d.kind] === 'models') && /^[a-z0-9]+(?:[-_.][a-z0-9]+)*$/i.test(d.title),
         };
       }),
     );

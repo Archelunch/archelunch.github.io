@@ -92,7 +92,7 @@
 }
 .sign-art { --nm: var(--nm-l); }
 .sign-code { --nm: var(--nm-m); }
-.sign-writing { --nm: var(--nm-s); }
+.sign-models, .sign-writing { --nm: var(--nm-s); }
 .sign-name {
   grid-area: name;
   padding-left: 0.12em; /* balances the tracking after the last capital */
@@ -145,10 +145,12 @@
   --c0: clamp(52px, 3.8cqw, 66px);
   --pw0: clamp(46px, 3.3cqw, 58px);
   --ph0: clamp(58px, 4.2cqw, 74px);
+  --g0: clamp(60px, 4.4cqw, 76px);
   --d: var(--d0);
   --c: var(--c0);
   --pw: var(--pw0);
   --ph: var(--ph0);
+  --g: var(--g0);
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -223,6 +225,15 @@
   background: var(--paper);
 }
 
+/* Models: cut stones, a diamond stood on its point (the line is called Sparkle) */
+.mk-gem {
+  width: var(--g);
+  height: var(--g);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: var(--ink);
+}
+.mk-gem .mk-pic { inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
 /* Writing: a page with its corner turned down */
 .mk-page {
   width: var(--pw);
@@ -250,6 +261,7 @@
     --c: round(down, var(--c0), 2px);
     --pw: round(down, var(--pw0), 2px);
     --ph: round(down, var(--ph0), 2px);
+    --g: round(down, var(--g0), 2px);
   }
 }
 
@@ -360,6 +372,21 @@
   background-size: 24px 8px;
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
 }
+.lg-models {
+  width: 24px;
+  height: 24px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(var(--ink), var(--ink));
+  position: relative;
+}
+.lg-models::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: var(--paper) var(--hatch-model) 0 0 / 12px 12px;
+  image-rendering: pixelated;
+}
 /* a map's scale bar: a year, in alternate quarters of ink and paper */
 .lg-bar {
   flex: none;
@@ -461,21 +488,24 @@
   .year-l[data-off~='port'], .year-l.is-clash { display: none; }
   /* the title strip and the chart fill the first screen; the legend follows below it */
   .map-box { height: auto; min-height: 0; }
-  .map-plot { flex: none; height: max(26rem, 100svh - var(--mast-h, 6.5rem) - 3.25rem); }
+  /* four realms want a little more than one screen: the chart takes its own height at the full
+     width, up to a screen and a fifth, and the page scrolls on into it */
+  .map-plot { flex: none; height: min(100vw * 840 / 400, max(26rem, (100svh - var(--mast-h, 6.5rem) - 3.25rem) * 1.2)); }
   .map-frame {
-    aspect-ratio: 400 / 640;
-    width: min(100cqw, 100cqh * 400 / 640);
+    aspect-ratio: 400 / 840;
+    width: min(100cqw, 100cqh * 400 / 840);
   }
   .sign { grid-template-areas: 'name' 'n' 'door'; gap: var(--s1); }
   .door { min-height: 2.75rem; margin-top: var(--s1); }
   .sign-art { --nm: var(--display); }
   .sign-code { --nm: var(--title); }
-  .sign-writing { --nm: var(--lead); }
+  .sign-models, .sign-writing { --nm: var(--lead); }
   .mk {
     --d0: clamp(34px, 10cqw, 44px);
     --c0: clamp(32px, 9.5cqw, 42px);
     --pw0: clamp(28px, 8.5cqw, 36px);
     --ph0: clamp(36px, 11cqw, 46px);
+    --g0: clamp(36px, 11cqw, 46px);
   }
   .mk-page { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
   .mk-page::after { width: 11px; height: 11px; }

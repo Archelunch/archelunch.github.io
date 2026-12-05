@@ -1,0 +1,220 @@
+/*
+ * MODELS: the proving room. Ruled log paper with a ledger's double margin rule, and each model
+ * entered as a test report: what it is on the left, what was measured on the right, pasted in
+ * as exhibits inside the site's double plate mark. The exhibits are engraved in two tones: ink
+ * for the model, hatching inside a ruled box for what it is measured against. No colour, no
+ * red but the newest mark; the saving and its price (accuracy) always stand side by side.
+ */
+html.realm-models {
+  --rule: oklch(0.255 0.03 52 / 0.075);
+  --margin: oklch(0.255 0.03 52 / 0.2);
+  /* ruled log paper: a 2px rule every 32px; on wider screens a ledger's double margin rule */
+  background-image: repeating-linear-gradient(180deg, transparent 0 30px, var(--rule) 30px 32px);
+  background-position: center top;
+}
+@media (min-width: 640px) {
+  html.realm-models {
+    --m: calc(var(--pad) / 2);
+    background-image:
+      linear-gradient(90deg, transparent calc(var(--m) - 4px), var(--margin) calc(var(--m) - 4px) calc(var(--m) - 2px), transparent calc(var(--m) - 2px) calc(var(--m) + 2px), var(--margin) calc(var(--m) + 2px) calc(var(--m) + 4px), transparent calc(var(--m) + 4px)),
+      repeating-linear-gradient(180deg, transparent 0 30px, var(--rule) 30px 32px);
+  }
+}
+
+.log {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s8) auto 0;
+  display: grid;
+  gap: var(--s9);
+}
+
+/* ———————————————————— a report ———————————————————— */
+
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  padding-top: calc(var(--s5) + 8px);
+  background: var(--tt) left top / 100% 8px no-repeat;
+  scroll-margin-top: var(--s5);
+}
+.report:target .rep-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+
+.leaf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.leaf-meta .newest { margin-left: var(--s4); }
+
+.rep-name {
+  margin-top: var(--s3);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: var(--title);
+  font-size-adjust: ex-height 0.4;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.dek {
+  margin-top: var(--s4);
+  max-width: 27em;
+  font-size: var(--lead);
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* the specification, ruled like the lines of the log */
+.facts { margin-top: var(--s5); max-width: 34em; }
+.fact {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: baseline;
+  padding-block: var(--s2);
+  background: var(--dots) left bottom / 6px 2px repeat-x;
+}
+.fact dt { padding-top: 0.15em; }
+.fact dd { margin: 0; text-wrap: pretty; }
+.fact a { text-underline-offset: 0.16em; }
+.weights { display: flex; flex-wrap: wrap; align-items: baseline; }
+.weights .sep { padding-inline: var(--s2); }
+.wt { white-space: nowrap; }
+
+.card {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  margin-top: var(--s5);
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  font-weight: var(--w-strong);
+  text-decoration: none;
+}
+.card:hover { background: var(--ink); color: var(--paper); }
+.card .px { width: 12px; height: 12px; margin-left: 0.5em; }
+
+/* ———————————————————— exhibits ———————————————————— */
+
+.rep-ex { display: grid; gap: var(--s6); min-width: 0; }
+.exhibit {
+  margin: 0;
+  min-width: 0;
+  padding: var(--s5);
+  border: 6px double var(--ink); /* the plate mark: two bit-wide lines, one bit apart */
+  background: var(--paper);
+}
+.ex-head { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
+.ex-title { font-size: var(--lead); font-style: italic; line-height: 1.25; }
+.ex-unit { font-style: italic; }
+.ex-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); font-size: var(--small); }
+.k { display: inline-flex; align-items: center; gap: var(--s2); }
+.ex-note {
+  margin-top: var(--s4);
+  max-width: 44em;
+  font-size: var(--small);
+  font-style: italic;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.ex-note .src { font-style: normal; }
+
+/* the swatches of the key: ink for the model, a hatched box for what it is measured against */
+.sw { display: inline-block; flex: none; width: 24px; height: 14px; }
+.sw-ours { background: var(--ink); }
+.sw-base, .g-base, .bar-fill {
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  background-image: var(--hatch-sketch);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+.sw-dot { width: 6px; height: 6px; margin-inline: 9px; background: var(--ink); }
+
+/* the benchmarks: one gauge a row */
+.bench {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.bench th, .bench td { padding: var(--s2) 0; vertical-align: middle; text-align: left; }
+.bench thead th {
+  padding-top: 0;
+  font-size: var(--small);
+  font-weight: var(--w-strong);
+  line-height: 1.25;
+  vertical-align: bottom;
+  background: var(--tt) left bottom / 100% 8px no-repeat;
+  padding-bottom: calc(var(--s2) + 8px);
+}
+.bench thead .sub { display: block; font-weight: var(--w-text); font-style: italic; }
+.bench tbody tr { background: var(--dots) left bottom / 6px 2px repeat-x; }
+.bench tbody tr:last-child { background: none; }
+.bench th[scope='row'] { padding-right: var(--s3); font-weight: var(--w-text); line-height: 1.2; }
+.bench .c-cut, .bench .c-acc { text-align: right; white-space: nowrap; padding-left: var(--s4); }
+.bench td.c-cut { font-weight: 500; }
+.bench .of { font-weight: 400; }
+.tok { width: 48%; }
+.tok-row { display: flex; align-items: center; gap: var(--s3); }
+.tok-n { flex: none; min-width: 9.5em; text-align: right; font-weight: 500; white-space: nowrap; }
+.gauge {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 4rem;
+  height: 14px;
+}
+.g-base, .g-ours { position: absolute; top: 0; bottom: 0; left: 0; }
+.g-base { width: var(--base); }
+.g-ours { width: var(--ours); background: var(--ink); }
+/* the whole panel, pooled: under a thick and a thin rule, in the strong weight */
+.bench tfoot th, .bench tfoot td { padding-top: calc(var(--s3) + 8px); }
+.bench tfoot tr { background: var(--tt) left top / 100% 8px no-repeat; }
+.bench tfoot th { font-style: italic; font-weight: var(--w-strong); }
+
+/* the second exhibit: bars on one scale */
+.bars-g + .bars-g { margin-top: var(--s4); }
+.bars-h { font-weight: var(--w-strong); margin-bottom: var(--s1); }
+.bars { display: grid; gap: var(--s1); list-style: none; margin: 0; padding: 0; }
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 4.5em;
+  gap: var(--s3);
+  align-items: center;
+  min-height: 2rem;
+}
+.bar-who { line-height: 1.2; }
+.is-ours .bar-who { font-weight: var(--w-strong); }
+.bar-track { position: relative; height: 14px; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; width: var(--v); }
+.is-ours .bar-fill { background: var(--ink); border-color: var(--ink); }
+.bar-v { text-align: right; font-variant-numeric: tabular-nums; }
+.is-ours .bar-v { font-weight: 500; }
+
+/* what training changed: a tensor a cell */
+.waffle { display: block; width: 100%; max-width: 25rem; height: auto; }
+.waffle .w-ink, .waffle pattern rect { fill: var(--ink); }
+
+@media (min-width: 1100px) {
+  .report { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s7); }
+  .rep-text { position: sticky; top: var(--s5); align-self: start; }
+}
+
+/* a phone: each benchmark becomes a short block, its numbers labelled where they stand */
+@media (max-width: 719px) {
+  .exhibit { padding: var(--s4); }
+  .bench thead { display: none; }
+  .bench tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); padding-block: var(--s2); }
+  .bench th, .bench td { padding: 0; }
+  .bench th[scope='row'] { grid-column: 1; }
+  .bench td.c-cut { grid-column: 2; grid-row: 1; padding: 0; }
+  .bench td.tok { grid-column: 1 / -1; width: auto; margin-top: var(--s2); }
+  .bench td.c-acc { grid-column: 1 / -1; text-align: left; padding: var(--s1) 0 0; }
+  .bench td[data-l]::before { content: attr(data-l) ' '; font-family: var(--serif); font-style: italic; font-size: var(--small); }
+  .tok-n { min-width: 0; }
+  .bench tfoot tr { padding-top: calc(var(--s3) + 8px); }
+  .bench tfoot th, .bench tfoot td { padding-top: 0; }
+  .bar { grid-template-columns: minmax(0, 1fr) 4.5em; row-gap: var(--s1); }
+  .bar-who { grid-column: 1 / -1; }
+  .fact { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

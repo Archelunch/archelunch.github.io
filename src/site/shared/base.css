@@ -342,7 +342,11 @@ button { font: inherit; color: inherit; }
   .mast-nav ul { justify-content: space-between; gap: 0; }
   .mast-nav li:first-child a { padding-left: 0; }
 }
-/* the narrowest phones: tighter padding keeps all five links on one row; each stays 44px */
+/* a phone: About gives way (it is every page's foot, a scroll away), so the realms keep one row */
+@media (max-width: 520px) {
+  .mast-nav .nav-about { display: none; }
+}
+/* the narrowest phones: tighter padding keeps the links on one row; each stays 44px */
 @media (max-width: 400px) {
   .mast-nav a { padding-inline: var(--s1); }
 }

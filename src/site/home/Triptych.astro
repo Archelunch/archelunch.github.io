@@ -1,11 +1,12 @@
 ---
 /**
- * The rooms under the map: the plain-reading way into the lab. Three rooms side by side, each
+ * The rooms under the map: the plain-reading way into the lab. Four rooms, two by two, each
  * in its own material, its newest works readable at rest, and one way in. Art is the night
  * gallery's ink wall with its newest pictures hung in true colour; Code is squared paper, its
  * newest works as a parts list with the newest listing printed under its own entry; Writing is
- * laid paper with the newest essay's first sentence set large and attributed. A dotted thread
- * ties two works in neighbouring rooms when both are on the wall (home.ts draws it). The rooms
+ * laid paper with the newest essay's first sentence set large and attributed; Models is ruled
+ * log paper with the newest model's measured saving set large, its price beside it. A dotted
+ * thread ties two works in rooms side by side when both are on the wall (home.ts draws it). The rooms
  * are still: nothing moves under the pointer. On a phone they stack, each once.
  */
 import { getLeaves, realmHref, type Leaf } from '../shared/leaves';
@@ -13,14 +14,16 @@ import { REALMS, THREADS, type Realm } from '../shared/atlas';
 import Px from '../shared/Px.astro';
 import Plate from '../shared/Plate.astro';
 import Listing from '../shared/Listing.astro';
+import { MEASURES } from '../shared/models';
 import '../shared/plate.css';
 import './home.css';
 
 const leaves = await getLeaves();
 const of = (r: Realm) => leaves.filter((l) => l.realm === r);
 const realm = (r: Realm) => REALMS.find((x) => x.id === r)!;
-const ORDER: Realm[] = ['art', 'code', 'writing'];
-const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], writing: ['essay', 'essays'] };
+/* two by two: Art and Models over Code and Writing, so the code and the essays about it sit side by side */
+const ORDER: Realm[] = ['art', 'models', 'code', 'writing'];
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
 const count = (r: Realm) => {
   const n = of(r).length;
   return `${n} ${n === 1 ? NOUN[r][0] : NOUN[r][1]}`;
@@ -31,6 +34,12 @@ const hung = of('art').filter((l) => l.mode === 'picture' && l.meta).slice(0, 3)
 /* Code: its three newest works, and the newest Python listing as the specimen */
 const codeItems = of('code').slice(0, 3);
 const specimen = of('code').find((l) => l.mode === 'listing' && l.lang === 'python');
+/* Models: all of them, and the newest model's headline measurement */
+const modelItems = of('models').slice(0, 3);
+const lead = of('models').find((l) => MEASURES[l.slug]?.headline);
+const headline = lead && MEASURES[lead.slug].headline!;
+const pooled = lead && MEASURES[lead.slug].pooled;
+const against = lead && MEASURES[lead.slug].against;
 /* Writing: its newest essays, the first sentence of the newest set large */
 const writingItems = of('writing').slice(0, 3);
 const essay = writingItems[0];
@@ -40,7 +49,11 @@ const firstSentence = essay?.summary.split(/(?<=[.!?])\s+/)[0];
 
 /* threads: drawn only between neighbouring rooms, and only when both ends are on the wall */
 const onWall = new Map<string, Leaf>([...hung, ...codeItems, ...writingItems].map((l) => [l.slug, l]));
-const neighbours = (a: Realm, b: Realm) => Math.abs(ORDER.indexOf(a) - ORDER.indexOf(b)) === 1;
+/* side by side in one row of the two-by-two */
+const neighbours = (a: Realm, b: Realm) => {
+  const [i, j] = [ORDER.indexOf(a), ORDER.indexOf(b)];
+  return Math.floor(i / 2) === Math.floor(j / 2) && Math.abs(i - j) === 1;
+};
 const threads = THREADS.filter((t) => onWall.has(t.a) && onWall.has(t.b) && neighbours(onWall.get(t.a)!.realm, onWall.get(t.b)!.realm));
 const endOf = new Map<string, { id: string; partner: Leaf }>();
 threads.forEach((t, k) => {
@@ -50,7 +63,7 @@ threads.forEach((t, k) => {
 /* the realm pages' own words for a thread: the code page says "Written up in:", the writing page "The code:" */
 const short = (t: string) => t.split(/[:.](?:\s|$)/)[0];
 
-const hungSizes = '(min-width: 1024px) 34vw, calc(100vw - 4rem)';
+const hungSizes = '(min-width: 1024px) 46vw, calc(100vw - 4rem)';
 const hungWidths = [480, 800, 1280];
 ---
 <div class="tp" id="rooms" tabindex="-1">
@@ -68,7 +81,7 @@ const hungWidths = [480, 800, 1280];
             <ul class="tp-wall" role="list">
               {hung.map((l, k) => (
                 <li class:list={['tp-print', k === 0 ? 'is-hung' : 'is-pair']} style={`--r:${(l.meta!.width / l.meta!.height).toFixed(3)}`}>
-                  <Plate leaf={l} class="tp-plate" widths={k === 0 ? hungWidths : [320, 480, 800]} sizes={k === 0 ? hungSizes : '(min-width: 1024px) 17vw, 50vw'} />
+                  <Plate leaf={l} class="tp-plate" widths={k === 0 ? hungWidths : [320, 480, 800]} sizes={k === 0 ? hungSizes : '(min-width: 1024px) 23vw, 50vw'} />
                   <span class="tp-label">
                     <a class="tp-t" href={realmHref('art', l.slug)}>{l.title}</a>
                     <span class="tp-m"><span class="label">{l.kindOne}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time></span>
@@ -87,9 +100,23 @@ const hungWidths = [480, 800, 1280];
             </figure>
           )}
 
+          {r === 'models' && lead && headline && (
+            <figure class="tp-fig">
+              <p class="tp-fig-t"><span class="tp-fig-n">{headline.figure}</span> {against ? headline.text.split(against.name).map((part, k) => <>{k > 0 && <span class="nowrap">{against.name}</span>}{part}</>) : headline.text}</p>
+              {pooled && against && (
+                <p class="tp-gauge-row">
+                  <span class="tp-gauge" style={`--ours:${((pooled.tokens[0] / pooled.tokens[1]) * 100).toFixed(2)}%`} aria-hidden="true"><span class="tp-g-ours"></span></span>
+                  <span class="meta">{pooled.tokens[0].toLocaleString('en-US')} <span class="tp-of">/ {pooled.tokens[1].toLocaleString('en-US')} tokens</span></span>
+                </p>
+              )}
+              <p class="tp-fig-then">{headline.then}</p>
+              <figcaption class="tp-cite"><span class="tp-fig-who">{lead.title}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={lead.iso}>{lead.date}</time></figcaption>
+            </figure>
+          )}
+
           {r !== 'art' && (
             <ul class="tp-items" role="list">
-              {(r === 'code' ? codeItems : writingItems).map((l) => {
+              {(r === 'code' ? codeItems : r === 'models' ? modelItems : writingItems).map((l) => {
                 const end = endOf.get(l.slug);
                 return (
                   <li class:list={['tp-item', `is-${r}`]} data-end={end?.id}>

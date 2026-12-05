@@ -1,7 +1,7 @@
 /*
- * HOME, under the map: three rooms, one front wall. Each room is made of its realm's material,
- * the same as the realm page it leads to: Art the ink wall (printed in reverse), Code squared
- * paper, Writing laid paper. Everything is readable at rest and nothing moves under the
+ * HOME, under the map: four rooms, two by two. Each room is made of its realm's material, the
+ * same as the realm page it leads to: Art the ink wall (printed in reverse), Code squared
+ * paper, Models ruled log paper, Writing laid paper. Everything is readable at rest and nothing moves under the
  * pointer. On a phone the rooms stack, each once.
  * The room names share --nm-m with the map's CODE (map.css); the quote shares --nm-s.
  */
@@ -33,7 +33,12 @@
   background-color: var(--paper);
   background-image: repeating-linear-gradient(90deg, transparent 0 5.62rem, oklch(0.915 0.022 80 / 0.5) 5.72rem, transparent 5.82rem 6.25rem);
 }
-.m-art, .m-code, .m-writing { border: 2px solid #2f1f15; }
+.m-models {
+  /* ruled log paper: the proving room's page */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0 30px, oklch(0.255 0.03 52 / 0.075) 30px 32px);
+}
+.m-art, .m-code, .m-models, .m-writing { border: 2px solid #2f1f15; }
 
 /* ———————————————————— the rooms ———————————————————— */
 
@@ -46,7 +51,7 @@
 .tp-rooms {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s3);
 }
 .tp-room {
@@ -208,6 +213,32 @@
 .tp-cite { margin-top: var(--s3); display: flex; flex-wrap: wrap; align-items: baseline; }
 .tp-cite cite { margin-left: 0.3em; }
 .tp-cite .sep { padding-inline: var(--s2); }
+
+/* ———————————————————— Models: the newest saving, set large, its price beside it ———————————————————— */
+
+.tp-fig { margin: 0; }
+.tp-fig-t {
+  font-size: var(--nm-s, var(--title));
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.tp-fig-n { font-weight: var(--w-strong); font-variant-numeric: lining-nums; }
+/* the pooled gauge, as on the models page: the base's median is the hatched box, the model's the ink */
+.tp-gauge-row { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+.tp-gauge {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 16rem;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper) var(--hatch-sketch) 0 0 / 8px 8px;
+  image-rendering: pixelated;
+}
+.tp-g-ours { position: absolute; inset: -2px auto -2px -2px; width: calc(var(--ours) + 2px); background: var(--ink); }
+.tp-gauge-row .meta { font-weight: 500; white-space: nowrap; }
+.tp-of { font-weight: 400; }
+.tp-fig-then { margin-top: var(--s2); font-style: italic; }
+.tp-fig-who { font-family: var(--mono); font-weight: 500; font-size-adjust: ex-height 0.4; overflow-wrap: anywhere; }
 
 /* ———————————————————— the thread between two rooms ———————————————————— */
 

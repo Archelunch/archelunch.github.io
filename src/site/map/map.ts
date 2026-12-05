@@ -16,7 +16,7 @@ import { atkinson, hatch, ramp, INK_RGB, PAPER_RGB } from '../shared/plates';
 import { Engraving, INK, RUB, type Mass, type Cut } from './field';
 import { placeTitles, type LBox } from './layout';
 
-type Realm = 'art' | 'code' | 'writing';
+type Realm = 'art' | 'code' | 'models' | 'writing';
 type FrameId = 'land' | 'port';
 interface Pt { x: number; y: number }
 interface FrameData {

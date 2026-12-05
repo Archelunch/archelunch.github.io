@@ -1,0 +1,192 @@
+---
+/**
+ * Atlas realm: MODELS is the PROVING ROOM. Ruled log paper, and each model entered as a test
+ * report: on the left what it is (name, date, what it was trained for, what it is made from,
+ * its weights and its card); on the right what was measured, engraved. The main exhibit is
+ * every benchmark on the model's card as one gauge: the base model's median reasoning tokens
+ * are the hatched box, the same length in every row, and the model's own are the ink inside it.
+ * Accuracy stands beside it, both numbers, so the saving is never shown without its price.
+ * A second exhibit carries what the card measured besides: document work, time to answer, or
+ * what training changed. Every number is the card's (models.ts); nothing runs here but HTML.
+ */
+import Head from '../../site/shared/Head.astro';
+import Masthead from '../../site/shared/Masthead.astro';
+import RealmHead from '../../site/shared/RealmHead.astro';
+import About from '../../site/shared/About.astro';
+import Px from '../../site/shared/Px.astro';
+import { getLeaves } from '../../site/shared/leaves';
+import { MEASURES, cut, num, type Bench } from '../../site/shared/models';
+import '../../site/realms/models.css';
+
+const reports = (await getLeaves())
+  .filter((l) => l.realm === 'models')
+  .map((l) => {
+    const m = MEASURES[l.slug];
+    const all: Bench[] = [...m.rows, ...(m.pooled ? [m.pooled] : [])];
+    // the track holds the longest bar: the base, or a model that used more than its base
+    const max = Math.max(1, ...all.map((r) => r.tokens[0] / r.tokens[1]));
+    return { l, m, max };
+  });
+
+const gauge = (r: Bench, max: number) => `--base:${(100 / max).toFixed(2)}%;--ours:${((r.tokens[0] / r.tokens[1] / max) * 100).toFixed(2)}%`;
+const acc = (n: number, d: number) => n.toFixed(d);
+
+/** what training changed, as a field of tensors: ink for each one changed, a dot for the rest */
+const waffle = (changed: number, total: number) => {
+  const COLS = 50;
+  const P = 6;
+  const rows = Math.ceil(total / COLS);
+  const cell = (i: number) => ({ x: (i % COLS) * P, y: Math.floor(i / COLS) * P });
+  let ink = '';
+  for (let i = 0; i < changed; i++) {
+    const { x, y } = cell(i);
+    ink += `M${x} ${y}h5v5h-5z`;
+  }
+  // the unchanged cells as whole runs of a row, filled with the dot pattern
+  let rest = '';
+  for (let i = changed; i < total; ) {
+    const { x, y } = cell(i);
+    const run = Math.min(COLS - (i % COLS), total - i);
+    rest += `M${x} ${y}h${run * P}v${P}h-${run * P}z`;
+    i += run;
+  }
+  return { w: COLS * P, h: rows * P, ink, rest };
+};
+---
+<!doctype html>
+<html lang="en" class="realm-models">
+  <head>
+    <Head title="Models · Pavlukhin Lab" description="Open-weight language models Michael Pavlukhin works on at Egzakta AI Lab: the KVARK Sparkle fine-tunes, with what their model cards measured." />
+  </head>
+  <body>
+    <Masthead current="models" />
+
+    <main id="main" tabindex="-1">
+      <RealmHead realm="models" count={reports.length} noun={['model', 'models']} />
+
+      <div class="log">
+        {reports.map(({ l, m, max }) => {
+          const w = m.changed && waffle(m.changed.changed, m.changed.total);
+          return (
+            <article class="report" id={l.slug} aria-labelledby={`n-${l.slug}`}>
+              <div class="rep-text">
+                <p class="leaf-meta"><span class="label">{l.kindOne}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time>{l.newest && <span class="label newest">newest</span>}</p>
+                <h2 class="rep-name" id={`n-${l.slug}`}>{l.title.split(/(?<=-)/).map((seg, k) => <>{k > 0 && <wbr />}{seg}</>)}</h2>
+                <p class="dek">{l.summary}</p>
+                <dl class="facts">
+                  {m.facts.map((f) => (
+                    <div class="fact"><dt class="label">{f.k}</dt><dd>{f.k === 'Made from' && m.from ? <><a href={m.from.href}>{m.from.name}</a>{f.v.slice(m.from.name.length)}</> : f.v}</dd></div>
+                  ))}
+                  <div class="fact">
+                    <dt class="label">Weights</dt>
+                    <dd class="weights">
+                      {m.weights.map((x, k) => <>{k > 0 && <span class="sep" aria-hidden="true">·</span>}<a class="wt" href={x.href}><span>{x.label}</span> <span class="meta">{x.size}</span></a></>)}
+                    </dd>
+                  </div>
+                </dl>
+                {l.href && <a class="card" href={l.href}>Model card on Hugging Face<Px name="out" /></a>}
+              </div>
+
+              <div class="rep-ex">
+                <figure class="exhibit">
+                  <figcaption class="ex-head">
+                    <span class="ex-title">Reasoning tokens and accuracy, against {m.against.name}</span>
+                    <span class="ex-key">
+                      <span class="k"><span class="sw sw-ours" aria-hidden="true"></span>{m.ours}</span>
+                      <span class="k"><span class="sw sw-base" aria-hidden="true"></span>{m.against.name}, drawn the same length in every row</span>
+                    </span>
+                  </figcaption>
+                  <table class="bench" role="table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">Benchmark</th>
+                        <th role="columnheader" scope="col">Median reasoning tokens <span class="sub">{m.ours} / {m.against.short}</span></th>
+                        <th role="columnheader" scope="col" class="c-cut">Change</th>
+                        <th role="columnheader" scope="col" class="c-acc">Accuracy, % <span class="sub">{m.ours} / {m.against.short}</span></th>
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      {m.rows.map((r) => (
+                        <tr role="row">
+                          <th role="rowheader" scope="row">{r.bench}</th>
+                          <td role="cell" class="tok"><span class="tok-row">
+                            <span class="gauge" style={gauge(r, max)} aria-hidden="true"><span class="g-base"></span><span class="g-ours"></span></span>
+                            <span class="meta tok-n">{num(r.tokens[0])} <span class="of">/ {num(r.tokens[1])}</span></span>
+                          </span></td>
+                          <td role="cell" class="meta c-cut">{cut(r.tokens)}</td>
+                          <td role="cell" class="meta c-acc" data-l="Accuracy, %">{acc(r.acc[0], m.digits)} <span class="of">/ {acc(r.acc[1], m.digits)}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    {m.pooled && (
+                      <tfoot role="rowgroup">
+                        <tr role="row">
+                          <th role="rowheader" scope="row">{m.pooled.bench}</th>
+                          <td role="cell" class="tok"><span class="tok-row">
+                            <span class="gauge" style={gauge(m.pooled, max)} aria-hidden="true"><span class="g-base"></span><span class="g-ours"></span></span>
+                            <span class="meta tok-n">{num(m.pooled.tokens[0])} <span class="of">/ {num(m.pooled.tokens[1])}</span></span>
+                          </span></td>
+                          <td role="cell" class="meta c-cut">{cut(m.pooled.tokens)}</td>
+                          <td role="cell" class="meta c-acc" data-l="Accuracy, %">{acc(m.pooled.acc[0], m.digits)} <span class="of">/ {acc(m.pooled.acc[1], m.digits)}</span></td>
+                        </tr>
+                      </tfoot>
+                    )}
+                  </table>
+                  <p class="ex-note">{m.panel} <span class="src">From the <a href={l.href}>model card</a>.</span></p>
+                </figure>
+
+                {m.extra && (
+                  <figure class="exhibit ex-bars">
+                    <figcaption class="ex-head">
+                      <span class="ex-title">{m.extra.title}</span>
+                      <span class="ex-unit">{m.extra.unit}</span>
+                    </figcaption>
+                    {m.extra.groups.map((g) => (
+                      <div class="bars-g">
+                        {m.extra!.groups.length > 1 && <p class="bars-h">{g.label}</p>}
+                        <ul class="bars" role="list" aria-label={g.label}>
+                          {g.bars.map((b) => (
+                            <li class:list={['bar', b.ours && 'is-ours']}>
+                              <span class="bar-who">{b.who}</span>
+                              <span class="bar-track" aria-hidden="true"><span class="bar-fill" style={`--v:${((b.value / m.extra!.max) * 100).toFixed(2)}%`}></span></span>
+                              <span class="meta bar-v">{b.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    <p class="ex-note">{m.extra.note}</p>
+                  </figure>
+                )}
+
+                {m.changed && w && (
+                  <figure class="exhibit ex-changed">
+                    <figcaption class="ex-head">
+                      <span class="ex-title">What training changed</span>
+                      <span class="ex-key">
+                        <span class="k"><span class="sw sw-ours" aria-hidden="true"></span>{num(m.changed.changed)} tensors changed</span>
+                        <span class="k"><span class="sw sw-dot" aria-hidden="true"></span>{num(m.changed.total - m.changed.changed)} identical to the base</span>
+                      </span>
+                    </figcaption>
+                    <svg class="waffle" viewBox={`0 0 ${w.w} ${w.h}`} shape-rendering="crispEdges" role="img" aria-label={`${m.changed.changed} of ${m.changed.total} tensors changed by training`}>
+                      <defs><pattern id={`dot-${l.slug}`} width="6" height="6" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="3" height="3" /></pattern></defs>
+                      <path class="w-rest" d={w.rest} fill={`url(#dot-${l.slug})`} />
+                      <path class="w-ink" d={w.ink} />
+                    </svg>
+                    <p class="ex-note">{m.changed.text}</p>
+                  </figure>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </main>
+
+    <About />
+
+    <script>
+      import '../../site/shared/client.ts';
+    </script>
+  </body>
+</html>

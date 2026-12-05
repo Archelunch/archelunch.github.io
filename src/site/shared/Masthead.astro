@@ -9,13 +9,14 @@
 import Px from './Px.astro';
 
 interface Props {
-  current: 'home' | 'art' | 'code' | 'writing' | 'none';
+  current: 'home' | 'art' | 'code' | 'models' | 'writing' | 'none';
 }
 const { current } = Astro.props;
 const home = current === 'home';
 const items = [
   { id: 'art', label: 'Art', href: '/art/' },
   { id: 'code', label: 'Code', href: '/code/' },
+  { id: 'models', label: 'Models', href: '/models/' },
   { id: 'writing', label: 'Writing', href: '/writing/' },
   { id: 'about', label: 'About', href: '#about' },
 ];
@@ -58,7 +59,7 @@ const Mark = home ? 'h1' : 'p';
   <nav class="mast-nav" aria-label="Realms">
     <ul>
       {items.map((it) => (
-        <li><a href={it.href} aria-current={it.id === current ? 'page' : undefined}>{it.label}</a></li>
+        <li class={`nav-${it.id}`}><a href={it.href} aria-current={it.id === current ? 'page' : undefined}>{it.label}</a></li>
       ))}
       <li><a href="https://meandnotes.substack.com" rel="me">Substack<Px name="out" /></a></li>
     </ul>

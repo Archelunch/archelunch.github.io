@@ -1,25 +1,9 @@
 /**
- * Real excerpts from each repository's README on GitHub (Archelunch/<repo>), fetched 2026-12-05,
- * and, for the models, from each model card on Hugging Face (Egzakta/<model>), fetched the same day.
+ * Real excerpts from each repository's README on GitHub (Archelunch/<repo>), fetched 2026-12-05.
  * They are the plates for works that have no picture: the code is the image. Do not edit by hand;
  * refetch from the README if a repository changes.
  */
 export const LISTINGS: Record<string, { lang: 'python' | 'text'; from: string; code: string }> = {
-  "kvark-sparkle-2-0-35b-a3b": {
-    "lang": "python",
-    "from": "huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B \u00b7 model card",
-    "code": "# pip install \"transformers>=5.26.0\" tiktoken\nimport torch\nfrom transformers import AutoModelForImageTextToText, AutoProcessor\n\nmodel_id = \"Egzakta/Kvark-Sparkle-2.0-35B-A3B\"\nprocessor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)  # Qwen4 tokenizer is custom code\nmodel = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16, device_map=\"auto\")\n\nmessages = [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"How many primes are there between 100 and 150?\"}]}]\ninputs = processor.apply_chat_template(\n    messages, add_generation_prompt=True, tokenize=True, return_dict=True, return_tensors=\"pt\",\n    reasoning_effort=\"high\",\n).to(model.device)\noutput = model.generate(**inputs, max_new_tokens=32768)\nprint(processor.decode(output[0][inputs[\"input_ids\"].shape[-1]:], skip_special_tokens=True))"
-  },
-  "kvark-sparkle-1-1-27b": {
-    "lang": "python",
-    "from": "huggingface.co/Egzakta/Kvark-Sparkle-1.1-27B \u00b7 model card",
-    "code": "from huggingface_hub import hf_hub_download\n\nstop_rule = open(hf_hub_download(\"Egzakta/Kvark-Sparkle-1.1-27B\", \"stop_system.txt\")).read().strip()\nsystem = tool_instructions + \"\\n\\n\" + stop_rule  # tool_instructions: your agent's own system prompt"
-  },
-  "kvark-sparkle-1-0-27b": {
-    "lang": "python",
-    "from": "huggingface.co/Egzakta/Kvark-Sparkle-1.0-27B \u00b7 model card",
-    "code": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:8000/v1\", api_key=\"none\")\nresponse = client.chat.completions.create(\n    model=\"Egzakta/Kvark-Sparkle-1.0-27B-FP8\",\n    messages=[{\"role\": \"user\", \"content\": \"How many primes are there between 100 and 150?\"}],\n    max_tokens=65536,\n)\nmessage = response.choices[0].message\nprint(getattr(message, \"reasoning\", None))\nprint(message.content)\nprint(response.usage.completion_tokens, \"tokens\")"
-  },
   "dspy-repl": {
     "lang": "python",
     "from": "github.com/Archelunch/dspy-repl · README",

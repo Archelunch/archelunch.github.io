@@ -1,6 +1,6 @@
 ---
 /**
- * A Map of the Lab: the home page's first screen, an engraved 1-bit chart. Art, Code and
+ * A Map of the Lab: the home page's first screen, an engraved 1-bit chart. Art, Code, Models and
  * Writing are wells whose mass is their count of works; the field between them is cut in the
  * browser as equipotential contours (map.ts, field.ts). Every work is a body set by layout.ts
  * at build time: its age is its distance from the core (one dotted ring per year), its district
@@ -139,7 +139,8 @@ const marks = await Promise.all(
   }),
 );
 
-const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], writing: ['essay', 'essays'] };
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
+const FACE: Record<Realm, string> = { art: 'mk-coin', code: 'mk-slip', models: 'mk-gem', writing: 'mk-page' };
 const count = (r: Realm) => ordered.filter((l) => l.realm === r).length;
 const realms = REALMS.map((r) => {
   const n = count(r.id);
@@ -171,7 +172,7 @@ const client = {
   <a class="map-skip" href="#rooms">Skip the map</a>
   <div class="map-box">
     <div class="cartouche">
-      <h2 class="ct-title" id="map-title">A Map of Experiments in Art, Code &amp; Writing</h2>
+      <h2 class="ct-title" id="map-title">A Map of Experiments in Art, Code, Models &amp; Writing</h2>
       <p class="ct-by">Michael Pavlukhin <span class="sep" aria-hidden="true">·</span><span class="meta">{firstYear}–{lastYear}</span></p>
     </div>
 
@@ -205,7 +206,7 @@ const client = {
                   data-side={m.side}
                   aria-label={m.aria}
                 >
-                  <span class:list={['mk-face', m.l.realm === 'art' ? 'mk-coin' : m.l.realm === 'code' ? 'mk-slip' : 'mk-page']} aria-hidden="true">
+                  <span class:list={['mk-face', FACE[m.l.realm]]} aria-hidden="true">
                     <span class="mk-pic" data-dither data-slug={m.l.slug} data-kind={m.l.kind} data-fit={m.l.realm === 'art' ? 'cover' : m.l.fit}>
                       {m.thumb && <img src={m.thumb} alt="" decoding="async" loading="eager" fetchpriority="low" draggable="false" />}
                       <canvas></canvas>

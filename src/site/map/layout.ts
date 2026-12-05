@@ -10,7 +10,7 @@
  * of steps from a start fixed by the catalogue order.
  *
  * Two charts: 'land' for a landscape screen and 'port' for a phone held upright. Units are the
- * chart's own (1600 x 900, 400 x 640); the browser scales them to the frame.
+ * chart's own (1600 x 900, 400 x 840); the browser scales them to the frame.
  */
 import type { Realm } from '../shared/atlas';
 
@@ -53,24 +53,28 @@ export const FRAMES: Record<FrameId, FrameSpec> = {
     R0: 74,
     S: 64,
     reach: 60,
-    cores: { art: { x: 640, y: 470 }, code: { x: 1225, y: 290 }, writing: { x: 1330, y: 735 } },
-    signs: { art: { x: 640, y: 440 }, code: { x: 1225, y: 262 }, writing: { x: 1330, y: 712 } },
+    cores: { art: { x: 640, y: 470 }, code: { x: 1240, y: 300 }, models: { x: 760, y: 190 }, writing: { x: 1330, y: 735 } },
+    // the models are all of one year: their well sits left of the sign, so the bodies clear it
+    signs: { art: { x: 640, y: 440 }, code: { x: 1240, y: 272 }, models: { x: 905, y: 170 }, writing: { x: 1330, y: 712 } },
     signSize: {
       art: { w: 250, h: 190, nameH: 96 },
       code: { w: 250, h: 170, nameH: 74 },
+      models: { w: 250, h: 140, nameH: 50 },
       writing: { w: 270, h: 140, nameH: 50 },
     },
     bearings: {
-      'art:Games': -20,
+      'art:Games': -45,
       'art:Sketches': 50,
       'art:Video': 125,
       'art:Shaders': -140,
       'code:DSPy': 150,
       'code:*': -20,
+      'models:*': -160,
       'writing:*': -150,
     },
-    radius: { art: 36, code: 33, writing: 33 },
-    gap: 14,
+    // a little more than the markers' half-size: on a short screen they keep their minimum size
+    radius: { art: 39, code: 36, models: 36, writing: 35 },
+    gap: 16,
     label: { unit: 7.4, maxW: 190, lineH: 19 },
     keepOut: [
       { x: 0, y: 0, w: 330, h: 150 },
@@ -81,17 +85,20 @@ export const FRAMES: Record<FrameId, FrameSpec> = {
   port: {
     id: 'port',
     W: 400,
-    H: 640,
+    H: 840,
     R0: 46,
     S: 25,
     reach: 22,
-    cores: { art: { x: 200, y: 182 }, code: { x: 118, y: 430 }, writing: { x: 296, y: 548 } },
+    // four bands down the phone, zig-zag: each realm's sign to one side, its well and works on the
+    // open side, so no title runs under another realm's door
+    cores: { art: { x: 200, y: 175 }, code: { x: 160, y: 612 }, models: { x: 245, y: 400 }, writing: { x: 255, y: 748 } },
     // on a phone a sign stacks: name, count, door
-    signs: { art: { x: 200, y: 156 }, code: { x: 118, y: 408 }, writing: { x: 292, y: 520 } },
+    signs: { art: { x: 200, y: 150 }, code: { x: 300, y: 582 }, models: { x: 100, y: 380 }, writing: { x: 110, y: 726 } },
     // heights at the smallest phone's scale (0.85px per unit): name, count, door
     signSize: {
       art: { w: 150, h: 140, nameH: 52 },
       code: { w: 156, h: 126, nameH: 38 },
+      models: { w: 170, h: 112, nameH: 26 },
       writing: { w: 184, h: 112, nameH: 26 },
     },
     bearings: {
@@ -99,11 +106,12 @@ export const FRAMES: Record<FrameId, FrameSpec> = {
       'art:Sketches': 30,
       'art:Video': -60,
       'art:Shaders': -130,
-      'code:DSPy': -40,
-      'code:*': 100,
-      'writing:*': -60,
+      'code:DSPy': 180,
+      'code:*': 180,
+      'models:*': 0,
+      'writing:*': 0,
     },
-    radius: { art: 22, code: 21, writing: 21 },
+    radius: { art: 22, code: 21, models: 21, writing: 21 },
     gap: 6,
     label: null,
     keepOut: [],
@@ -180,7 +188,7 @@ export function settle(bodies: BodyIn[], f: FrameSpec): { pos: Map<string, Pt>; 
   const want = bodies.map((b) => ({ r: wantRadius(b, f), t: wantBearing(b, f) }));
   const rho = bodies.map((b) => f.radius[b.realm]);
   const lab = bodies.map((b) => labelSize(f, b.chars));
-  const obstacles = [...f.keepOut, ...(['art', 'code', 'writing'] as Realm[]).map((r) => signRect(f, r))].map(
+  const obstacles = [...f.keepOut, ...(Object.keys(f.cores) as Realm[]).map((r) => signRect(f, r))].map(
     (r): Box => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }),
   );
 
@@ -267,7 +275,7 @@ export const bandRadius = (f: FrameSpec, k: number) => f.R0 + f.S * (k - 0.5);
  */
 export function quietBearing(f: FrameSpec, realm: Realm, K: number, all: Pt[], stack = false): { t: number; clear: boolean } {
   const c = f.cores[realm];
-  const signs = (['art', 'code', 'writing'] as Realm[]).map((r) => signRect(f, r));
+  const signs = (Object.keys(f.cores) as Realm[]).map((r) => signRect(f, r));
   const rects = [...signs, ...f.keepOut];
   const inside = (p: Pt, r: Rect, pad: number) => p.x > r.x - pad && p.x < r.x + r.w + pad && p.y > r.y - pad && p.y < r.y + r.h + pad;
   let best = 0, bestScore = -Infinity, bestClear = 0;
