@@ -25,6 +25,8 @@ export const HATCH: Record<string, { bits: Bitmap; name: string }> = {
   sketch: { name: 'diagonal hatch', bits: ['...#', '..#.', '.#..', '#...'] },
   // games: cross-hatch, two sets of lines over each other
   game: { name: 'cross-hatch', bits: ['#....#', '.#..#.', '..##..', '..##..', '.#..#.', '#....#'] },
+  // models: a halftone screen, a matrix of weights
+  model: { name: 'halftone screen', bits: ['##....', '##....', '......', '...##.', '...##.', '......'] },
   // packages: a lozenge diaper, a dot set in each diamond
   package: {
     name: 'lozenge',

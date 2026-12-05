@@ -50,6 +50,8 @@ export interface Leaf {
   lang?: string;
   repo?: string;
   pypi?: string;
+  /** a model's Hugging Face "owner/name" */
+  hf?: string;
   /** the install line, when the work is installed with pip */
   install?: string;
   /** a second home in another realm */
@@ -126,12 +128,13 @@ export function getLeaves(): Promise<Leaf[]> {
           lang: listing?.lang,
           repo: d.repo,
           pypi: d.pypi,
+          hf: d.hf,
           install: d.source?.startsWith('pip install ') ? d.source : undefined,
           bridge: bridge ? { ...link(w.slug, bridge.toward), href: realmHref(bridge.toward, w.slug) } : undefined,
           threads,
           live: LIVE[w.slug],
           ratio: meta ? meta.width / meta.height : undefined,
-          machine: REALM_OF[d.kind] === 'code' && /^[a-z0-9]+(?:[-_.][a-z0-9]+)*$/.test(d.title),
+          machine: REALM_OF[d.kind] === 'code' && /^[a-z0-9]+(?:[-_.][a-z0-9]+)*$/i.test(d.title),
         };
       }),
     );

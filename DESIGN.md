@@ -87,7 +87,7 @@ components:
 
 ## Overview
 
-The site is a map of a lab with three realms: **Art** (shaders, sketches, video, games), **Code** (open-source experiments, mostly around DSPy) and **Writing** (essays first published on Substack). The realms are kept apart, each in its own material, and the home page draws all three as one engraved chart.
+The site is a map of a lab with three realms: **Art** (shaders, sketches, video, games), **Code** (open-weight language models, and open-source experiments mostly around DSPy) and **Writing** (essays first published on Substack). The realms are kept apart, each in its own material, and the home page draws all three as one engraved chart.
 
 The owner's brief is "simple visuals, abstract/retro, meta-classic". It is met as a classic book crossed with 1-bit printing, in the spirit of a game like Return of the Obra Dinn. The retro lives in the **rendering**: dithered plates, hatching, the 2px bit grid and the dissolve between pages. It never lives in the type. Pixel and distressed fonts were tried and rejected.
 
@@ -146,7 +146,7 @@ The scale has six sizes:
 - **Spacing:** one scale, `s1` to `s9`.
 - **Home:** the map takes the first screen, `min(100svh − masthead, 52rem)`. The three rooms sit below it: one grid of three on desktop, stacked once on phones.
 - **Art:** each district (Shaders, Sketches, Video, Games) opens with one print hung large beside its wall label, then pairs hung larger and smaller. Only real pictures hang large.
-- **Code:** a ruled specimen sheet on squared paper, in two columns on desktop.
+- **Code:** a ruled specimen sheet on squared paper, in two columns on desktop. Districts: Models, then DSPy, then any other experiments.
 - **Writing:** two essays alternate sides like an open book.
 
 ## Elevation & Depth
@@ -165,7 +165,7 @@ The wordmark "PAVLUHIN LAB" in spaced caps, plus one nav: Art · Code · Writing
 ### The Map (signature)
 - **Field:** the potential of three realm masses plus a small mass for each work, drawn as 1-bit contour lines at 2px per bit. It has 9 levels with every 4th bolder, and the paper is cleared under all lettering.
 - **Placement:** a work's distance from its realm's core is its age, one dotted year ring per year.
-- **Markers:** Art works are dithered coins, Code works are slips of their real listing, essays are dog-eared pages.
+- **Markers:** Art works are dithered coins, Code works are slips of their real listing (models printed in a halftone screen), essays are dog-eared pages.
 - **Labels:** all 21 titles are shown on desktop; on phones, the newest per realm.
 - **Threads and bridges:** threads (dotted, rubric when lit) join works that are about each other. Bridges (dashed) point to a work's second realm.
 - **Pointer:** the pointer is a small test mass that bends the field. It is off on touch screens and under reduced motion.

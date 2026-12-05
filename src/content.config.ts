@@ -6,7 +6,7 @@ import { z } from 'astro/zod';
  * The lab log. One Markdown file per piece of work, whatever the medium.
  * File name = URL slug. Body is optional: notes for a shader, the full text for a post.
  */
-export const KINDS = ['shader', 'video', 'sketch', 'game', 'package', 'code', 'writing'] as const;
+export const KINDS = ['shader', 'video', 'sketch', 'game', 'model', 'package', 'code', 'writing'] as const;
 
 const log = defineCollection({
   loader: glob({ base: './src/content/log', pattern: '**/*.md' }),
@@ -27,6 +27,8 @@ const log = defineCollection({
       links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
       /** GitHub "owner/name"; star count is read at build time when reachable */
       repo: z.string().optional(),
+      /** Hugging Face "owner/name" of a model; its repository name is the name it is shown by */
+      hf: z.string().optional(),
       /** PyPI package name; version is read at build time when reachable */
       pypi: z.string().optional(),
       /** for mirrored writing: where the original lives */

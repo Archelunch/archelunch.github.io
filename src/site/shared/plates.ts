@@ -184,6 +184,15 @@ export function hatch(kind: string, slug: string, bw: number, bh: number): Image
           ink = a || b;
           break;
         }
+        case 'model': {
+          // a halftone screen: a matrix of dots, each swelling with the tone, every other row offset
+          const P = 6;
+          const row = Math.floor(y / P);
+          const cx = ((x + (row % 2) * (P / 2)) % P) - (P - 1) / 2;
+          const cy = (y % P) - (P - 1) / 2;
+          ink = cx * cx + cy * cy < (0.4 + t * 3.1) ** 2;
+          break;
+        }
         case 'package': {
           // a lozenge diaper: a fine lattice, a diamond in each cell that grows with the tone
           const P = 10;

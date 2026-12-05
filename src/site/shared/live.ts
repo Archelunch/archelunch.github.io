@@ -8,7 +8,7 @@
  *   youtube-nocookie.com/embed   200, neither header: framed
  *   shadertoy.com/embed          neither header (served behind a Cloudflare check): framed
  *   openprocessing.org/…/embed   X-Frame-Options: SAMEORIGIN: refuses framing, so link only
- * twigl.app and timeboat.io are link only by choice.
+ * twigl.app is link only by choice. (timeboat.io is left out while its domain is lapsed.)
  */
 export interface Live {
   /** the embed, when the work plays in the viewer; without it the facade links to `href` */
@@ -38,5 +38,4 @@ export const LIVE: Record<string, Live> = {
   'smooth-weaving': away('https://openprocessing.org/sketch/2312018', 'openprocessing.org'),
   serenity: away('https://openprocessing.org/sketch/2678205', 'openprocessing.org'),
   'glitchy-forest': away('https://twigl.app/?ol=true&ss=-NwMnQuPF83uyq-oDM-q', 'twigl.app'),
-  timeboat: away('https://timeboat.io', 'timeboat.io'),
 };

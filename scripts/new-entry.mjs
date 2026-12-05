@@ -3,7 +3,7 @@
 // Writes src/content/log/<slug>.md with today's date; fill in the rest and push.
 import { existsSync, writeFileSync } from 'node:fs';
 
-const KINDS = ['shader', 'video', 'sketch', 'game', 'package', 'code', 'writing'];
+const KINDS = ['shader', 'video', 'sketch', 'game', 'model', 'package', 'code', 'writing'];
 const [kind, ...words] = process.argv.slice(2);
 const title = words.join(' ').trim();
 
@@ -25,6 +25,7 @@ const medium = {
   video: 'Video',
   sketch: 'p5.js sketch',
   game: 'Game',
+  model: 'Open-weight language model',
   package: 'Python package',
   code: 'Python repository',
   writing: 'Essay, Substack',

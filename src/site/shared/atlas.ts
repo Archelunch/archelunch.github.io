@@ -9,7 +9,7 @@ export type Realm = 'art' | 'code' | 'writing';
 
 export const REALMS: { id: Realm; name: string; blurb: string }[] = [
   { id: 'art', name: 'Art', blurb: 'Shaders, sketches, video and games.' },
-  { id: 'code', name: 'Code', blurb: 'Open-source experiments: Python packages and repositories, mostly around DSPy.' },
+  { id: 'code', name: 'Code', blurb: 'Open-weight language models, and open-source experiments: Python packages and repositories, mostly around DSPy.' },
   { id: 'writing', name: 'Writing', blurb: 'Essays and tutorials, first published on Substack.' },
 ];
 
@@ -18,6 +18,7 @@ export const REALM_OF: Record<Kind, Realm> = {
   sketch: 'art',
   video: 'art',
   game: 'art',
+  model: 'code',
   package: 'code',
   code: 'code',
   writing: 'writing',
@@ -29,6 +30,7 @@ export const DISTRICTS: { realm: Realm; name: string; kinds?: Kind[]; slugs?: st
   { realm: 'art', name: 'Sketches', kinds: ['sketch'] },
   { realm: 'art', name: 'Video', kinds: ['video'] },
   { realm: 'art', name: 'Games', kinds: ['game'] },
+  { realm: 'code', name: 'Models', kinds: ['model'] },
   // every work whose summary or medium names DSPy
   { realm: 'code', name: 'DSPy', slugs: ['dspy-repl', 'dspy-toon', 'vibe-dspy', 'awesome-dspy-agents', 'creative-optimisation-tutorial', 'retro-refiner'] },
 ];

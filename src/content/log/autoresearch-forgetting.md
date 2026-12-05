@@ -8,4 +8,6 @@ source: "git clone github.com/Archelunch/autoresearch-forgetting"
 repo: Archelunch/autoresearch-forgetting
 links:
   - { label: Source, href: "https://github.com/Archelunch/autoresearch-forgetting" }
+# hidden 2026-12-05 at the owner's request
+draft: true
 ---

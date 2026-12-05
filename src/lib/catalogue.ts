@@ -3,13 +3,14 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Kind = CollectionEntry<'log'>['data']['kind'];
 
 /** Plan lanes, top to bottom, and their labels. */
-export const KIND_ORDER: Kind[] = ['shader', 'video', 'sketch', 'game', 'package', 'code', 'writing'];
+export const KIND_ORDER: Kind[] = ['shader', 'video', 'sketch', 'game', 'model', 'package', 'code', 'writing'];
 
 export const KIND_LABEL: Record<Kind, { one: string; many: string }> = {
   shader: { one: 'Shader', many: 'Shaders' },
   video: { one: 'Video', many: 'Video' },
   sketch: { one: 'Sketch', many: 'Sketches' },
   game: { one: 'Game', many: 'Games' },
+  model: { one: 'Model', many: 'Models' },
   package: { one: 'Package', many: 'Packages' },
   code: { one: 'Code', many: 'Code' },
   writing: { one: 'Writing', many: 'Writing' },
