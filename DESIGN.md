@@ -74,7 +74,7 @@ spacing:
   wide: "84rem"
 components:
   masthead: "Wordmark (spaced caps) and one nav: Art · Games · Code · Models · Writing · About · Substack ↗. Its own row on phones, where About and Substack give way; every link at least 44px."
-  map: "The home hero: a 1-bit engraved gravity chart. Five realm wells, contour lines on a 2px bit grid, year rings (a run of empty years folds into one double ring), dithered markers, threads and bridges, and a legend. No title cartouche: the owner asked for it to go."
+  map: "The home hero: a 1-bit engraved gravity chart. Five realm wells, contour lines on a 2px bit grid, year rings clipped to each realm's own ground (a run of empty years folds into one double ring), dithered markers, threads and bridges, and a legend inside the chart. Everything on it is sized in the chart's units, so it is the same picture at every size. No title cartouche: the owner asked for it to go."
   door: "A bordered link, 'Enter Art →', at least 44px tall, with the pixel arrow. Ink fill on hover."
   room: "One of five panels under the map (Art and Games; Models across the width; Code and Writing), in its realm's material, holding its newest works."
   plate: "A picture in a double plate mark. True colour at rest; enters once as its Atkinson print and dissolves to colour."
@@ -146,7 +146,7 @@ The scale has six sizes:
 
 - **Width:** `min(100% - 2 × pad, 84rem)`.
 - **Spacing:** one scale, `s1` to `s9`.
-- **Home:** the map takes the first screen, `min(100svh − masthead, 52rem)`; on a phone it may run to 1.5 screens. The five rooms sit below it on desktop in three rows: Art and Games, Models across the width, then Code and Writing, so the code and the essays about it sit side by side), stacked once on phones.
+- **Home:** on a wide window the map takes the first screen, `clamp(630px, 100svh − masthead, 60rem)` (it may run a little past a short screen so its type stays at 16px or more). A phone, a tablet held upright or a window under 1004px gets the tall chart, as wide as the window up to 540px, at its own height. The five rooms sit below it on desktop in three rows: Art and Games, Models across the width, then Code and Writing, so the code and the essays about it sit side by side), stacked once on phones.
 - **Art:** each district (Shaders, Sketches, Video, Games) opens with one print hung large beside its wall label, then pairs hung larger and smaller. Only real pictures hang large.
 - **Games:** each game laid out as its box: the picture as the front, the back beside it (name, medium, a line, the small print of facts from the entry's `facts`, the way to play). Pictured games first, alternating sides.
 - **Realm heads:** beside the name, where the page is wide, a book's contents: each work or district led by dots to its date or count.
@@ -169,9 +169,12 @@ The wordmark "PAVLUHIN LAB" in spaced caps, plus one nav: Art · Games · Code �
 
 ### The Map (signature)
 - **Field:** the potential of three realm masses plus a small mass for each work, drawn as 1-bit contour lines at 2px per bit. It has 9 levels with every 4th bolder, and the paper is cleared under all lettering.
-- **Placement:** a work's distance from its realm's core is its age, one dotted year ring per year.
+- **Two charts:** a wide one (1440 × 900 units) and a tall one (400 × 1298) for phones and narrow windows; the query is `LAND_QUERY` in `layout.ts`, repeated in `map.css`. Every length on a chart (markers, titles, signs, doors, years, legend) is a number of its units, set in `layout.ts` and handed to `map.css` by `Map.astro`, so what is laid out is what is drawn. The smallest wide chart is 0.7px a unit and the narrowest phone 0.9px, and the type sizes are chosen so both read at 16px.
+- **Placement:** a work's distance from its realm's core is its age, one dotted year ring per year. At build time `layout.ts` sets the works one at a time, the fullest realm first and the newest first, each with its title beside it, at the free bearing nearest its district's; a spot is free when the marker and title clear every sign, the legend, each core's boss and everything already set. In the browser the titles are placed again with their measured sizes, the build's spot tried first.
+- **Rings and years:** each realm's rings are drawn only in its own ground (nearer its core, in proportion to the reach of its rings, than any other's), so rings never cross between realms. Each realm's years run out along one quiet bearing; a year that would sit on something steps round its ring, or is left out.
+- **Signs:** each realm's name, count and door stand a little off its core, on the side away from its works.
 - **Markers:** Art works are dithered coins, Code works are slips of their real listing, models are diamonds in a halftone screen (the line is called Sparkle), games are hex tiles (hex paper is the tabletop map's sheet), essays are dog-eared pages.
-- **Labels:** all 21 titles are shown on desktop; on phones, the newest per realm.
+- **Labels:** every title is shown on the wide chart; on the tall chart, the newest two of each realm (the rest show theirs when chosen). A machine's name breaks only after its hyphens.
 - **Threads and bridges:** threads (dotted, rubric when lit) join works that are about each other. Bridges (dashed) point to a work's second realm.
 - **Pointer:** the pointer is a small test mass that bends the field. It is off on touch screens and under reduced motion.
 - **Reaching works:** every marker is a real link to its work, and a "List all 22 works" disclosure sits under the map.

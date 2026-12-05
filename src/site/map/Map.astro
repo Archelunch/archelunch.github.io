@@ -18,7 +18,7 @@ import { getCatalogue, formatDate } from '../../lib/catalogue';
 import { getLeaves, realmHref, type Leaf } from '../shared/leaves';
 import { REALMS, DISTRICTS, BRIDGES, THREADS, type Realm } from '../shared/atlas';
 import Px from '../shared/Px.astro';
-import { FRAMES, settle, quietBearing, bandRadius, type BodyIn, type FrameId, type Pt } from './layout';
+import { FRAMES, LAND_QUERY, PORT_MAX_W, place, signRect, quietBearing, bandRadius, type BodyIn, type FrameId, type Pt, type Rect } from './layout';
 import './map.css';
 
 const works = await getCatalogue();
@@ -89,27 +89,42 @@ const bodies: BodyIn[] = ordered.map((l) => {
     age: ageOf(l.slug),
     bridge: b ? { toward: b.toward, pull: b.pull } : undefined,
     partnerRealms: l.threads.map((t) => t.realm).filter((r) => r !== l.realm),
-    chars: shortTitle(l.title).length,
+    title: shortTitle(l.title),
+    machine: l.machine,
+    rank: rankOf.get(l.slug)!,
   };
 });
 
-const FIDS: FrameId[] = ['land', 'port'];
-const settled = Object.fromEntries(FIDS.map((id) => [id, settle(bodies, FRAMES[id])])) as Record<FrameId, ReturnType<typeof settle>>;
-const pos = Object.fromEntries(FIDS.map((id) => [id, settled[id].pos])) as Record<FrameId, Map<string, Pt>>;
 
-/** rings per realm: one a band */
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], games: ['game', 'games'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
+const FACE: Record<Realm, string> = { art: 'mk-coin', games: 'mk-hex', code: 'mk-slip', models: 'mk-gem', writing: 'mk-page' };
+const count = (r: Realm) => ordered.filter((l) => l.realm === r).length;
+const realms = REALMS.map((r) => {
+  const n = count(r.id);
+  return { ...r, n, noun: n === 1 ? NOUN[r.id][0] : NOUN[r.id][1], href: realmHref(r.id) };
+});
+
+const FIDS: FrameId[] = ['land', 'port'];
+/** each realm's sign on each chart: its name, count and door, as layout.ts measures them */
+const signsOf = Object.fromEntries(
+  FIDS.map((id) => [id, Object.fromEntries(realms.map((r) => [r.id, signRect(FRAMES[id], r.id, { name: r.name, count: `${r.n} ${r.noun}`, door: `Enter ${r.name}` })]))]),
+) as Record<FrameId, Record<Realm, Rect>>;
+const placed = Object.fromEntries(FIDS.map((id) => [id, place(bodies, FRAMES[id], signsOf[id])])) as Record<FrameId, ReturnType<typeof place>>;
+const pos = Object.fromEntries(FIDS.map((id) => [id, placed[id].pos])) as Record<FrameId, Map<string, Pt>>;
+for (const id of FIDS) if (placed[id].clashes.length) console.warn(`[map] ${id}: not clear: ${placed[id].clashes.join(', ')}`);
+
+/** rings per realm: one a band; and how far each realm's ground reaches, to clip its rings to it */
 const ringsOf = Object.fromEntries(REALMS.map((r) => [r.id, Math.max(1, bandsOf[r.id].length)])) as Record<Realm, number>;
+const outerOf = (id: FrameId) => Object.fromEntries(REALMS.map((r) => [r.id, FRAMES[id].R0 + FRAMES[id].S * ringsOf[r.id]])) as Record<Realm, number>;
 
 const frames = Object.fromEntries(
   FIDS.map((id) => {
     const f = FRAMES[id];
-    const all = [...pos[id].values()];
-    const q = Object.fromEntries(REALMS.map((r) => [r.id, quietBearing(f, r.id, ringsOf[r.id], all, id === 'port')]));
-    const quiet = Object.fromEntries(REALMS.map((r) => [r.id, q[r.id].t])) as Record<Realm, number>;
-    const yearsClear = Object.fromEntries(REALMS.map((r) => [r.id, q[r.id].clear])) as Record<Realm, boolean>;
-    return [id, { W: f.W, H: f.H, R0: f.R0, S: f.S, cores: f.cores, rings: ringsOf, folds: foldsOf, quiet, yearsClear }];
+    const taken = [...placed[id].boxes.values()].flatMap((b) => [b.face, b.label]);
+    const quiet = Object.fromEntries(REALMS.map((r) => [r.id, quietBearing(f, r.id, ringsOf[r.id], taken, signsOf[id], outerOf(id))])) as Record<Realm, (number | null)[]>;
+    return [id, { W: f.W, H: f.H, R0: f.R0, S: f.S, cores: f.cores, rings: ringsOf, folds: foldsOf, outer: outerOf(id), quiet }];
   }),
-) as Record<FrameId, { W: number; H: number; R0: number; S: number; cores: Record<Realm, Pt>; rings: Record<Realm, number>; folds: Record<Realm, number[]>; quiet: Record<Realm, number>; yearsClear: Record<Realm, boolean> }>;
+) as Record<FrameId, { W: number; H: number; R0: number; S: number; cores: Record<Realm, Pt>; rings: Record<Realm, number>; folds: Record<Realm, number[]>; outer: Record<Realm, number>; quiet: Record<Realm, (number | null)[]> }>;
 
 const pct = (v: number, of: number) => `${Math.round((v / of) * 10000) / 100}%`;
 const at = (id: FrameId, p: Pt) => `--${id[0]}x:${pct(p.x, FRAMES[id].W)};--${id[0]}y:${pct(p.y, FRAMES[id].H)}`;
@@ -122,16 +137,56 @@ const yearLabels = REALMS.flatMap((r) =>
     const p = Object.fromEntries(
       FIDS.map((id) => {
         const f = FRAMES[id];
-        const t = frames[id].quiet[r.id];
+        const t = frames[id].quiet[r.id][i] ?? 0;
         const rr = bandRadius(f, k);
         return [id, { x: f.cores[r.id].x + rr * Math.cos(t), y: f.cores[r.id].y + rr * Math.sin(t) }];
       }),
     ) as Record<FrameId, Pt>;
-    // where the years cannot run clear of the bodies on a chart, that chart leaves them out
-    const off = FIDS.filter((id) => !frames[id].yearsClear[r.id]).join(' ');
+    // where a year cannot stand clear on a chart, that chart leaves it out
+    const off = FIDS.filter((id) => frames[id].quiet[r.id][i] === null).join(' ');
     return { realm: r.id, year: bandsOf[r.id][i].year, style: style(p), off };
   }),
 );
+
+/** a title's spot as set here, from its marker's centre in chart units: the fallback where script has not placed it */
+const labelStyle = (slug: string) =>
+  FIDS.map((id) => {
+    const b = placed[id].boxes.get(slug)!;
+    const p = pos[id].get(slug)!;
+    const side = placed[id].side.get(slug)!;
+    const al = side === 'l' ? 'right' : side === 'r' ? 'left' : 'center';
+    const w = b.label.x1 - b.label.x0;
+    return `--${id[0]}lx:${Math.round(b.label.x0 - p.x)};--${id[0]}ly:${Math.round(b.label.y0 - p.y)};--${id[0]}lw:${Math.ceil(w)};--${id[0]}al:${al}`;
+  }).join(';');
+
+/**
+ * The two charts' sizes, in their own units, for map.css: every length on the chart is a
+ * number of units times --u, so what layout.ts set is what is drawn, at any size.
+ */
+const sizeVars = (id: FrameId) => {
+  const f = FRAMES[id], z = f.sizes;
+  const v: Record<string, number> = {
+    W: f.W, H: f.H, S: f.S,
+    label: z.label, lh: z.lineH, 'label-max': z.maxW,
+    count: z.count, door: z.door, 'door-h': z.doorH, 'sign-gap': z.signGap,
+    year: z.year, legend: z.legend,
+    'lg-w': f.legend.w, 'lg-h': f.legend.h,
+  };
+  for (const r of REALMS) {
+    v[`mk-${r.id}-w`] = z.mark[r.id].w;
+    v[`mk-${r.id}-h`] = z.mark[r.id].h;
+    v[`nm-${r.id}`] = z.name[r.id];
+  }
+  const sw = (k: string) => `--x:var(--${id[0]}${k}x);--y:var(--${id[0]}${k}y)`;
+  return `.map{${Object.entries(v).map(([k, n]) => `--${k}:${n}`).join(';')}}` +
+    `.mk,.sign,.year-l,.legend{${sw('')}}` +
+    `.mk-label{--lbx:var(--${id[0]}lx);--lby:var(--${id[0]}ly);--lbw:var(--${id[0]}lw);--lba:var(--${id[0]}al)}` +
+    `.year-l[data-off~='${id}']{display:none}`;
+};
+const frameCss =
+  `${sizeVars('port')}.map{--port-max:${PORT_MAX_W}px}` +
+  `@media ${LAND_QUERY}{${sizeVars('land')}}`;
+const legendStyle = style(Object.fromEntries(FIDS.map((id) => [id, { x: FRAMES[id].legend.x, y: FRAMES[id].legend.y }])) as Record<FrameId, Pt>);
 
 /** thumbnails at about twice the size a marker is drawn */
 const thumb = async (meta: ImageMetadata) => {
@@ -152,8 +207,7 @@ const marks = await Promise.all(
       aria: `${l.title}, ${l.kindOne}, ${formatDate(w.entry)}`,
       short: shortTitle(l.title),
       thumb: l.mode === 'picture' && l.meta ? await thumb(l.meta) : undefined,
-      style: style(p),
-      side: settled.land.side.get(l.slug),
+      style: `${style(p)};${labelStyle(l.slug)}`,
       port: rankOf.get(l.slug)! < 2,
       rank: rankOf.get(l.slug)!,
       p,
@@ -166,13 +220,6 @@ const marks = await Promise.all(
   }),
 );
 
-const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], games: ['game', 'games'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
-const FACE: Record<Realm, string> = { art: 'mk-coin', games: 'mk-hex', code: 'mk-slip', models: 'mk-gem', writing: 'mk-page' };
-const count = (r: Realm) => ordered.filter((l) => l.realm === r).length;
-const realms = REALMS.map((r) => {
-  const n = count(r.id);
-  return { ...r, n, noun: n === 1 ? NOUN[r.id][0] : NOUN[r.id][1], href: realmHref(r.id) };
-});
 const signStyle = (r: Realm) => style(Object.fromEntries(FIDS.map((id) => [id, FRAMES[id].signs[r]])) as Record<FrameId, Pt>);
 
 /** everything the engraver needs, in chart units */
@@ -191,11 +238,17 @@ const client = {
     threads: m.threads,
     land: m.p.land,
     port: m.p.port,
+    /** its title's box as set here, per chart, in chart units */
+    lab: Object.fromEntries(FIDS.map((id) => {
+      const b = placed[id].boxes.get(m.l.slug)!.label;
+      return [id, [b.x0, b.y0, b.x1, b.y1].map((v) => Math.round(v))];
+    })),
   })),
   threads: THREADS.map((t) => ({ a: t.a, b: t.b })),
 };
 ---
-<section class="map" aria-labelledby="map-title" data-map>
+<Fragment set:html={`<style>${frameCss}</style>`} />
+<section class="map" aria-labelledby="map-title" data-map data-land-query={LAND_QUERY}>
   <a class="map-skip" href="#rooms">Skip the map</a>
   <div class="map-box">
     <h2 class="sr-only" id="map-title">A map of the lab: Art, Games, Code, Models and Writing</h2>
@@ -227,7 +280,6 @@ const client = {
                   href={m.href}
                   style={m.style}
                   data-slug={m.l.slug}
-                  data-side={m.side}
                   aria-label={m.aria}
                 >
                   <span class:list={['mk-face', FACE[m.l.realm]]} aria-hidden="true">
@@ -242,6 +294,18 @@ const client = {
             ))}
           </ul>
         ))}
+
+        <aside class="legend" aria-label="Legend" style={legendStyle}>
+          <ul class="lg-marks" role="list">
+            {realms.map((r) => (
+              <li><span class:list={['lg-sym', `lg-${r.id}`]} aria-hidden="true"></span>{r.name}</li>
+            ))}
+          </ul>
+          <p class="lg-key"><span class="lg-bar" aria-hidden="true"></span>rings: one year</p>
+          {anyFold && <p class="lg-key"><svg class="lg-line lg-fold" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 9 Q20 -3 39 9" /><path d="M1 5 Q20 -7 39 5" /></svg>a double ring: empty years left out</p>}
+          <p class="lg-key"><svg class="lg-line lg-dots" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 8 Q20 -4 39 8" /></svg>threads: works about each other</p>
+          <p class="lg-key"><svg class="lg-line lg-dash" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 5 H39" /></svg>bridges: a work’s second realm</p>
+        </aside>
       </div>
 
       <div class="map-cap" aria-hidden="true" hidden data-cap>
@@ -252,17 +316,6 @@ const client = {
       </div>
     </div>
 
-    <aside class="legend" aria-label="Legend">
-      <ul class="lg-marks" role="list">
-        {realms.map((r) => (
-          <li><span class:list={['lg-sym', `lg-${r.id}`]} aria-hidden="true"></span>{r.name}</li>
-        ))}
-      </ul>
-      <p class="lg-key"><span class="lg-bar" aria-hidden="true" data-year-bar></span>rings: one year</p>
-      {anyFold && <p class="lg-key"><svg class="lg-line lg-fold" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 9 Q20 -3 39 9" /><path d="M1 5 Q20 -7 39 5" /></svg>a double ring: empty years left out</p>}
-      <p class="lg-key"><svg class="lg-line lg-dots" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 8 Q20 -4 39 8" /></svg>threads: works about each other</p>
-      <p class="lg-key"><svg class="lg-line lg-dash" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 5 H39" /></svg>bridges: a work’s second realm</p>
-    </aside>
   </div>
 
   <details class="index">

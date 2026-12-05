@@ -2,10 +2,10 @@
  * A Map of the Lab. The first screen is a chart in two tones: the engraved field on a canvas,
  * and over it the realms' signs (name, count, door), the year labels, the markers with their
  * titles, a legend, and a caption that follows the reader's attention.
- * Two charts: landscape, and portrait for a phone held upright.
+ * Two charts: a wide one, and a tall one for a phone, a tablet held upright or a narrow window.
  *
- * The realm names read in proportion to what each realm holds: Art the largest, Writing the
- * smallest. Their three sizes are shared with the rooms below (--nm-m) and the title role.
+ * The realm names read in proportion to what each realm holds: Art the largest. On the chart
+ * they are sized in its units (layout.ts); the rooms below share the sizes here.
  */
 
 :root {
@@ -14,23 +14,27 @@
   --nm-s: var(--title);
 }
 
-/* each placed thing carries its spot on both charts; the chart in use picks one */
-.mk, .sign, .year-l { --x: var(--lx); --y: var(--ly); }
+/*
+ * Each placed thing carries its spot on both charts, and the chart in use picks one; every
+ * length on the chart is a number of the chart's units times --u. The numbers and the switch
+ * between the charts come from layout.ts, in a style Map.astro writes; the query for the wide
+ * chart is repeated here (LAND below), so keep it the same as LAND_QUERY there.
+ */
+.map-frame > * { --u: calc(100cqw / var(--W)); }
 
 .map { position: relative; }
 .map-box {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: min(100svh - var(--mast-h, 3.875rem), 52rem);
-  min-height: 32rem;
   overflow: hidden;
   border-bottom: 2px solid var(--ink);
 }
 .map-plot {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  /* the tall chart: as wide as the window up to --port-max, its own height */
+  height: calc(min(100vw, var(--port-max)) * var(--H) / var(--W));
   container: plot / size;
 }
 .map-field {
@@ -47,8 +51,8 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  aspect-ratio: 16 / 9;
-  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: var(--W) / var(--H);
+  width: min(100cqw, var(--port-max));
   container: frame / inline-size;
   z-index: 2;
 }
@@ -84,15 +88,17 @@
   translate: -50% calc(var(--nm) * -0.5);
   z-index: 3;
   display: grid;
-  grid-template-areas: 'name name' 'n door';
+  grid-template-areas: 'name' 'n' 'door';
   justify-content: center;
   justify-items: center;
   align-items: center;
-  gap: var(--s2) var(--s3);
+  gap: calc(var(--sign-gap) * var(--u));
 }
-.sign-art { --nm: var(--nm-l); }
-.sign-code { --nm: var(--nm-m); }
-.sign-games, .sign-models, .sign-writing { --nm: var(--nm-s); }
+.sign-art { --nm: calc(var(--nm-art) * var(--u)); }
+.sign-code { --nm: calc(var(--nm-code) * var(--u)); }
+.sign-games { --nm: calc(var(--nm-games) * var(--u)); }
+.sign-models { --nm: calc(var(--nm-models) * var(--u)); }
+.sign-writing { --nm: calc(var(--nm-writing) * var(--u)); }
 .sign-name {
   grid-area: name;
   padding-left: 0.12em; /* balances the tracking after the last capital */
@@ -102,13 +108,14 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.sign-n { grid-area: n; white-space: nowrap; }
+.sign-n { grid-area: n; font-size: calc(var(--count) * var(--u)); line-height: 1.4; white-space: nowrap; }
 .door {
   grid-area: door;
   display: inline-flex;
   align-items: center;
-  min-height: 3rem;
-  padding: 0 var(--s4);
+  min-height: calc(var(--door-h) * var(--u));
+  padding: 0 0.85em;
+  font-size: calc(var(--door) * var(--u));
   border: 2px solid var(--ink);
   background: var(--paper);
   font-weight: var(--w-strong);
@@ -118,20 +125,20 @@
 }
 .door:hover { background: var(--ink); color: var(--paper); }
 .door:focus-visible { outline-offset: 3px; }
-.door .px { width: 12px; height: 12px; margin-left: 0.5em; }
+.door .px { width: 0.55em; height: 0.55em; margin-left: 0.45em; }
 @media (prefers-reduced-motion: no-preference) {
   .door .px { transition: transform 0.25s var(--ease); }
   .door:hover .px { transform: translateX(3px); }
 }
 
-.year-l[data-off~='land'], .year-l.is-clash { display: none; }
+.year-l.is-clash { display: none; }
 .year-l {
   position: absolute;
   left: var(--x);
   top: var(--y);
   translate: -50% -50%;
   font-family: var(--mono);
-  font-size: var(--small);
+  font-size: calc(var(--year) * var(--u));
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
@@ -140,13 +147,13 @@
 /* ———————————————————— bodies ———————————————————— */
 
 .mk {
-  /* marker sizes follow the chart; where round() exists they snap to the 2px bit */
-  --d0: clamp(56px, 4.2cqw, 72px);
-  --c0: clamp(52px, 3.8cqw, 66px);
-  --pw0: clamp(46px, 3.3cqw, 58px);
-  --ph0: clamp(58px, 4.2cqw, 74px);
-  --g0: clamp(60px, 4.4cqw, 76px);
-  --x0: clamp(58px, 4.2cqw, 74px);
+  /* marker sizes are the chart's; where round() exists they snap to the 2px bit */
+  --d0: calc(var(--mk-art-w) * var(--u));
+  --c0: calc(var(--mk-code-w) * var(--u));
+  --pw0: calc(var(--mk-writing-w) * var(--u));
+  --ph0: calc(var(--mk-writing-h) * var(--u));
+  --g0: calc(var(--mk-models-w) * var(--u));
+  --x0: calc(var(--mk-games-w) * var(--u));
   --d: var(--d0);
   --c: var(--c0);
   --pw: var(--pw0);
@@ -283,18 +290,23 @@
   position: absolute;
   display: block;
   width: max-content;
-  max-width: 12em;
-  font-size: var(--small);
+  max-width: calc(var(--label-max) * var(--u));
+  font-size: calc(var(--label) * var(--u));
   font-weight: var(--w-strong);
-  line-height: 1.2;
+  line-height: var(--lh);
   text-wrap: balance;
   pointer-events: none;
 }
-/* where script has not placed it (or there is none): beside the marker, away from its core */
-.mk:not(.lb-on) .mk-label { top: 50%; translate: 0 -50%; }
-.mk[data-side='r']:not(.lb-on) .mk-label { left: calc(100% + 8px); }
-.mk[data-side='l']:not(.lb-on) .mk-label { right: calc(100% + 8px); text-align: right; }
-/* a machine's name (a package, a repository) in the machine's hand */
+/* where script has not placed it (or there is none): where layout.ts set it */
+.mk:not(.lb-on, .lb-measure) .mk-label {
+  left: calc(50% + var(--lbx) * var(--u));
+  top: calc(50% + var(--lby) * var(--u));
+  width: calc(var(--lbw) * var(--u));
+  text-align: var(--lba);
+}
+/* a machine's name (a package, a repository) in the machine's hand, at the serif's x-height,
+   breaking only after its hyphens */
+.mk-label.is-machine { max-width: calc(var(--label-max) * 0.68 * var(--u)); font-size-adjust: ex-height 0.4; }
 .mk-label.is-machine, .ix-list .is-machine { font-family: var(--mono); font-weight: 500; }
 .mk.lb-measure .mk-label { visibility: hidden; left: 0; top: 0; translate: none; }
 .mk.lb-l .mk-label { text-align: right; }
@@ -310,27 +322,27 @@
 
 .legend {
   position: absolute;
-  left: var(--s5);
-  bottom: var(--s4);
+  left: var(--x);
+  top: var(--y);
   z-index: 4;
-  padding: var(--s2) var(--s4) var(--s3);
+  width: calc(var(--lg-w) * var(--u));
+  padding: 0.35em 0.7em 0.5em;
   border: 2px solid var(--ink);
   background: var(--paper);
-  font-size: var(--small);
+  font-size: calc(var(--legend) * var(--u));
   line-height: 1.3;
 }
 .lg-marks {
   list-style: none;
-  margin: 0 0 var(--s2);
-  padding: 0 0 var(--s2);
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
-  gap: var(--s2) var(--s4);
+  margin: 0 0 0.35em;
+  padding: 0 0 0.35em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.8em;
   border-bottom: 2px solid var(--ink);
 }
-.lg-marks li { display: inline-flex; align-items: center; gap: var(--s2); }
-.lg-key { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s1); font-style: italic; }
+.lg-marks li { display: inline-flex; align-items: center; gap: 0.35em; }
+.lg-key { display: flex; align-items: center; gap: 0.5em; margin-top: 0.15em; font-style: italic; }
 
 .lg-sym {
   display: block;
@@ -339,8 +351,8 @@
   image-rendering: pixelated;
 }
 .lg-art {
-  width: 22px;
-  height: 22px;
+  width: 1.1em;
+  height: 1.1em;
   border-radius: 50%;
   border: 2px solid var(--ink);
   background-image: var(--hatch-shader);
@@ -348,24 +360,24 @@
   box-shadow: inset 0 0 0 2px var(--paper);
 }
 .lg-code {
-  width: 20px;
-  height: 20px;
+  width: 1em;
+  height: 1em;
   border: 2px solid var(--ink);
   background-image: var(--hatch-code);
   background-size: 32px 16px;
 }
 .lg-writing {
   position: relative;
-  width: 17px;
-  height: 22px;
+  width: 0.85em;
+  height: 1.1em;
   border: 2px solid var(--ink);
   background-image: var(--hatch-writing);
   background-size: 24px 8px;
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
 }
 .lg-models {
-  width: 24px;
-  height: 24px;
+  width: 1.2em;
+  height: 1.2em;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   background: linear-gradient(var(--ink), var(--ink));
   position: relative;
@@ -380,8 +392,8 @@
 }
 .lg-games {
   position: relative;
-  width: 26px;
-  height: 22px;
+  width: 1.3em;
+  height: 1.1em;
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   background: linear-gradient(var(--ink), var(--ink));
 }
@@ -396,12 +408,12 @@
 /* a map's scale bar: a year, in alternate quarters of ink and paper */
 .lg-bar {
   flex: none;
-  width: 4rem;
+  width: calc(var(--S) * var(--u));
   height: 8px;
   border: 2px solid var(--ink);
   background: linear-gradient(90deg, var(--ink) 0 25%, transparent 25% 50%, var(--ink) 50% 75%, transparent 75%);
 }
-.lg-line { flex: none; width: 40px; height: 10px; overflow: visible; }
+.lg-line { flex: none; width: 2em; height: 0.5em; overflow: visible; }
 .lg-line path { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .lg-dots path, .lg-fold path { stroke-dasharray: 2 4; }
 .lg-dash path { stroke-dasharray: 6 6; }
@@ -486,55 +498,25 @@
 .ix-meta { display: flex; align-items: baseline; margin-top: var(--s1); }
 .ix-meta .sep { padding-inline: var(--s2); }
 
-/* ———————————————————— a phone held upright ———————————————————— */
+/* ———————————————————— the two charts ———————————————————— */
 
-@media (orientation: portrait) {
-  .mk, .sign, .year-l { --x: var(--px); --y: var(--py); }
-  .year-l[data-off~='land'] { display: block; }
-  .year-l[data-off~='port'], .year-l.is-clash { display: none; }
-  /* the title strip and the chart fill the first screen; the legend follows below it */
-  .map-box { height: auto; min-height: 0; }
-  /* five realms want more than one screen: the chart takes its own height at the full width,
-     up to a screen and a half, and the page scrolls on into it */
-  .map-plot { flex: none; height: min(100vw * 980 / 400, max(26rem, (100svh - var(--mast-h, 6.5rem)) * 1.5)); }
-  .map-frame {
-    aspect-ratio: 400 / 980;
-    width: min(100cqw, 100cqh * 400 / 980);
-  }
-  .sign { grid-template-areas: 'name' 'n' 'door'; gap: var(--s1); }
-  .door { min-height: 2.75rem; margin-top: var(--s1); }
-  .sign-art { --nm: var(--display); }
-  .sign-code, .sign-games, .sign-models, .sign-writing { --nm: var(--lead); }
-  .mk {
-    --d0: clamp(34px, 10cqw, 44px);
-    --c0: clamp(32px, 9.5cqw, 42px);
-    --pw0: clamp(28px, 8.5cqw, 36px);
-    --ph0: clamp(36px, 11cqw, 46px);
-    --g0: clamp(36px, 11cqw, 46px);
-    --x0: clamp(36px, 11cqw, 46px);
-  }
+/* LAND: (min-width: 1004px) and (orientation: landscape), as LAND_QUERY in layout.ts */
+@media (min-width: 1004px) and (orientation: landscape) {
+  /* the chart fills what is left of the first screen, never under 630px (0.7px a unit) */
+  .map-box { height: clamp(630px, 100svh - var(--mast-h, 3.875rem), 60rem); }
+  .map-plot { flex: 1; height: auto; min-height: 0; }
+  .map-frame { width: min(100cqw, 100cqh * var(--W) / var(--H)); }
+  .sign { grid-template-areas: 'name name' 'n door'; column-gap: calc(var(--sign-gap) * var(--u)); }
+}
+
+/* PORT: everything else; a phone, a tablet held upright, a narrow window */
+@media not all and (min-width: 1004px) and (orientation: landscape) {
+  .sign { row-gap: calc(var(--sign-gap) * var(--u)); }
   .mk-page { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
   .mk-page::after { width: 11px; height: 11px; }
   /* only the newest two of each realm carry their titles; the rest show theirs when chosen */
   .mk:not(.on-port) .mk-label, .map.is-live .mk.on-port:not(.lb-on, .lb-measure) .mk-label { display: none; }
   .mk.is-hot .mk-label, .mk:focus-visible .mk-label { display: block; }
-  /* the legend is a strip below the chart */
-  .legend {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s1) var(--s4);
-    padding: var(--s2) var(--pad);
-    border: 0;
-    border-top: 2px solid var(--ink);
-  }
-  .lg-marks { display: flex; flex-wrap: wrap; margin: 0; padding: 0; border: 0; gap: var(--s1) var(--s3); }
-  .lg-key { margin-top: 0; gap: var(--s2); }
-  .lg-bar { width: 2rem; }
-  .lg-line { width: 28px; }
   .ix-cols { grid-template-columns: minmax(0, 1fr); }
 }
 

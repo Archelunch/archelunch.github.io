@@ -13,8 +13,8 @@
  *    a click, Enter or a second tap follows the link
  */
 import { atkinson, hatch, ramp, INK_RGB, PAPER_RGB } from '../shared/plates';
-import { Engraving, INK, RUB, type Mass, type Cut } from './field';
-import { placeTitles, type LBox } from './layout';
+import { Engraving, INK, RUB, type Mass, type Cut, type Ring } from './field';
+import { placeTitles, owns, LAND_QUERY, type LBox } from './layout';
 
 type Realm = 'art' | 'games' | 'code' | 'models' | 'writing';
 type FrameId = 'land' | 'port';
@@ -28,6 +28,8 @@ interface FrameData {
   rings: Record<Realm, number>;
   /** rings drawn double, where a run of empty years was folded out */
   folds: Record<Realm, number[]>;
+  /** how far each realm's rings reach: a ring is drawn only in its realm's own ground */
+  outer: Record<Realm, number>;
 }
 interface WorkData {
   slug: string;
@@ -41,6 +43,7 @@ interface WorkData {
   threads: { slug: string; title: string; why: string }[];
   land: Pt;
   port: Pt;
+  lab: Record<FrameId, [number, number, number, number]>;
 }
 interface Data {
   frames: Record<FrameId, FrameData>;
@@ -51,8 +54,8 @@ interface Data {
 
 /** the field's constants, in chart units: contour steps, softening, and the pointer's mass */
 const TUNE: Record<FrameId, { levels: number; core: number; work: number; workE: number; test: number; testE: number; mark: number }> = {
-  land: { levels: 9, core: 0.8, work: 0.25, workE: 34, test: 1.1, testE: 60, mark: 34 },
-  port: { levels: 8, core: 0.8, work: 0.25, workE: 22, test: 0, testE: 20, mark: 21 },
+  land: { levels: 9, core: 0.8, work: 0.25, workE: 31, test: 1.1, testE: 54, mark: 31 },
+  port: { levels: 8, core: 0.8, work: 0.25, workE: 22, test: 0, testE: 20, mark: 22 },
 };
 
 const pack = ([r, g, b]: number[]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
@@ -263,12 +266,10 @@ export function mountMap() {
   const canvas = root.querySelector<HTMLCanvasElement>('[data-field]')!;
   const cap = root.querySelector<HTMLElement>('[data-cap]')!;
   const legend = root.querySelector<HTMLElement>('.legend');
-  const cartouche = root.querySelector<HTMLElement>('.cartouche');
-  const yearBar = root.querySelector<HTMLElement>('[data-year-bar]');
   const ctx = canvas.getContext('2d')!;
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const portrait = matchMedia('(orientation: portrait)');
+  const wide = matchMedia(LAND_QUERY);
   const html = document.documentElement;
 
   const marks = new Map<string, HTMLAnchorElement>();
@@ -300,7 +301,7 @@ export function mountMap() {
   const boxOf = (el: Element, pr = plotBox()) => rel(el.getBoundingClientRect(), pr);
 
   function measure() {
-    id = portrait.matches ? 'port' : 'land';
+    id = wide.matches ? 'land' : 'port';
     f = data.frames[id];
     const pr = plotBox();
     const fr = frameEl.getBoundingClientRect();
@@ -314,9 +315,10 @@ export function mountMap() {
       ...(Object.keys(f.cores) as Realm[]).map((r) => ({ x: f.cores[r].x, y: f.cores[r].y, m: data.mass[r], e: f.R0 * T.core })),
       ...data.works.map((w) => ({ x: w[id].x, y: w[id].y, m: T.work, e: T.workE })),
     ];
-    const rings = (Object.keys(f.cores) as Realm[]).flatMap((r) =>
+    const rings: Ring[] = (Object.keys(f.cores) as Realm[]).flatMap((r) =>
       Array.from({ length: f.rings[r] }, (_, i) => {
-        const ring = { x: f.cores[r].x, y: f.cores[r].y, r: f.R0 + f.S * (i + 1) };
+        const keep = (x: number, y: number) => owns(f.cores, f.outer, r, { x, y });
+        const ring = { x: f.cores[r].x, y: f.cores[r].y, r: f.R0 + f.S * (i + 1), keep };
         // a fold: a second ring three bits outside the first
         return f.folds?.[r]?.includes(i + 1) ? [ring, { ...ring, r: ring.r + 6 / s }] : [ring];
       }).flat(),
@@ -328,7 +330,6 @@ export function mountMap() {
     canvas.style.height = `${bh * 2}px`;
     eng.levels = T.levels;
     eng.resize({ bw, bh, ox: fx / 2, oy: fy / 2, k: s / 2 }, masses, rings, Object.values(f.cores));
-    if (yearBar) yearBar.style.width = `${Math.round((f.S * s) / 2) * 2}px`;
   }
 
   /* ——— threads bent by the field, bridges straight to their second realm, leaders ——— */
@@ -391,7 +392,7 @@ export function mountMap() {
   /* ——— titles, every one placed clear of the rest ——— */
   function signBoxes(pr: DOMRect): Box[] {
     const out: Box[] = [];
-    root.querySelectorAll<HTMLElement>('.sign-name, .sign-n, .door').forEach((el) => out.push(grow(boxOf(el, pr), 6)));
+    root.querySelectorAll<HTMLElement>('.sign-name, .sign-n, .door').forEach((el) => out.push(grow(boxOf(el, pr), 4)));
     return out;
   }
   const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -410,7 +411,7 @@ export function mountMap() {
     const out = signBoxes(pr);
     // markers whose titles are not shown still stand in the way
     marks.forEach((a) => { if (id === 'port' && !a.classList.contains('on-port')) out.push(grow(boxOf(faceOf(a), pr), 3)); });
-    if (id === 'land') [cartouche, legend].forEach((el) => el && out.push(grow(boxOf(el, pr), 8)));
+    if (legend) out.push(grow(boxOf(legend, pr), 8));
     return out;
   }
 
@@ -434,7 +435,13 @@ export function mountMap() {
       const size = { w: l.offsetWidth, h: l.offsetHeight };
       a.classList.remove('lb-measure');
       const c = f.cores[w.realm];
-      return { slug: w.slug, face: boxOf(faceOf(a), pr), core: { x: fx + c.x * s, y: fy + c.y * s }, ...size };
+      // the build's spot, held at the edge it was set from (beside the marker) with the measured size
+      const [x0, y0, x1, y1] = w.lab[id].map((v, k) => (k % 2 ? fy : fx) + v * s);
+      const face = boxOf(faceOf(a), pr);
+      const px0 = x1 <= face.x0 + 1 ? x1 - size.w : x0 < face.x1 - 1 ? (x0 + x1 - size.w) / 2 : x0;
+      const py0 = y1 <= face.y0 + 1 ? y1 - size.h : y0 >= face.y1 - 1 ? y0 : (y0 + y1 - size.h) / 2;
+      const pref = x1 > x0 ? { x0: px0, y0: py0, x1: px0 + size.w, y1: py0 + size.h } : undefined;
+      return { slug: w.slug, face, core: { x: fx + c.x * s, y: fy + c.y * s }, pref, ...size };
     });
     clearYears(pr);
     const out = placeTitles(items, fixedBoxes(pr), { x0: 4, y0: 4, x1: pw - 4, y1: ph - 4 }, id === 'land' ? 8 : 5);
@@ -478,7 +485,7 @@ export function mountMap() {
     });
     root.querySelectorAll<HTMLElement>('.sign-n, .door').forEach((el) => knock(boxOf(el, pr), 3));
     root.querySelectorAll<HTMLElement>('.year-l').forEach((el) => el.offsetWidth && knock(boxOf(el, pr), 2));
-    if (id === 'land') [cartouche, legend].forEach((el) => el && knock(boxOf(el, pr), 6));
+    if (legend) knock(boxOf(legend, pr), 6);
   }
 
   /* ——— cutting the plate ——— */
@@ -645,7 +652,7 @@ export function mountMap() {
         if (m.classList.contains('lb-on')) cost += area(b, boxOf(labelOf(m), pr)) * 6;
       });
       for (const d of doors) cost += area(b, d) * 6;
-      [cartouche, legend].forEach((el) => { if (el) cost += area(b, grow(boxOf(el, pr), 8)) * 30; });
+      if (legend) cost += area(b, grow(boxOf(legend, pr), 8)) * 30;
       if (cost < bestCost) { bestCost = cost; best = c; }
     }
     cap.style.left = `${Math.round(best.x)}px`;

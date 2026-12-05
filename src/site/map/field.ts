@@ -16,6 +16,8 @@
  */
 
 export interface Mass { x: number; y: number; m: number; e: number }
+/** a year ring in chart units; `keep` says, point by point, whether the ring is drawn there (its realm's own ground) */
+export interface Ring { x: number; y: number; r: number; keep?: (x: number, y: number) => boolean }
 /** a line cut into the plate: pts are bit coordinates sampled about one bit apart */
 export interface Cut { pts: Float32Array; tone: number; style: 'thread' | 'bridge' | 'leader' }
 export interface Geo {
@@ -55,7 +57,7 @@ export class Engraving {
   constructor(public inkPx: number, public rubPx: number) {}
 
   /** set the size and the fixed masses; returns true when the buffers changed size */
-  resize(geo: Geo, masses: Mass[], rings: { x: number; y: number; r: number }[], cores: { x: number; y: number }[] = []) {
+  resize(geo: Geo, masses: Mass[], rings: Ring[], cores: { x: number; y: number }[] = []) {
     this.geo = geo;
     const { bw, bh } = geo;
     this.gw = Math.ceil(bw / G) + 1;
@@ -96,8 +98,8 @@ export class Engraving {
     return phi;
   }
 
-  /** dotted year rings: one bit inked, three bare, all the way round */
-  private cutRings(rings: { x: number; y: number; r: number }[], cores: { x: number; y: number }[]) {
+  /** dotted year rings: one bit inked, three bare, round as far as the realm's ground goes */
+  private cutRings(rings: Ring[], cores: { x: number; y: number }[]) {
     const { ox, oy, k, bw, bh } = this.geo;
     const out: number[] = [];
     // each core: a solid boss three bits across, ringed one bit out, as a capital on a map
@@ -115,6 +117,7 @@ export class Engraving {
       for (let i = 0; i < steps; i++) {
         const a = (i / steps) * Math.PI * 2;
         const x = Math.round(cx + r * Math.cos(a)), y = Math.round(cy + r * Math.sin(a));
+        if (ring.keep && !ring.keep(ring.x + ring.r * Math.cos(a), ring.y + ring.r * Math.sin(a))) continue;
         if (x >= 0 && y >= 0 && x < bw && y < bh) out.push(y * bw + x);
       }
     }
