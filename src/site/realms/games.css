@@ -1,0 +1,86 @@
+/*
+ * GAMES: the games cupboard. Hex paper, the sheet a wargame or a tabletop map is drawn on, its
+ * lines struck in 1-bit; each game laid out as its box, the front (its picture, in the plate
+ * mark) beside the back (name, what it is, a line about it, the small print, the way to play).
+ * The small print is ruled like the facts on a box's back: a thick and a thin rule above it,
+ * dotted leaders between the lines.
+ */
+html.realm-games {
+  /* hex paper: pointy-top hexes, 32 units across, their edges one bit, faint */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='55' shape-rendering='crispEdges'%3E%3Cpath d='M16 0L32 9.2V27.5L16 36.7L0 27.5V9.2ZM16 36.7V55' fill='none' stroke='%232f1f15' stroke-opacity='0.11' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: 32px 55px;
+  background-position: center top;
+}
+
+.shelf {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s8) auto 0;
+  display: grid;
+  gap: var(--s9);
+}
+
+/* ———————————————————— a box ———————————————————— */
+
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: center;
+  scroll-margin-top: var(--s5);
+}
+.box:target .box-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.box-front .plate-box { aspect-ratio: var(--r, 4 / 3); }
+.is-ph .box-front .plate-box { aspect-ratio: 4 / 3; }
+
+.leaf-meta { display: flex; flex-wrap: wrap; align-items: baseline; }
+.leaf-meta .newest { margin-left: var(--s4); }
+.box-name { margin-top: var(--s3); }
+.box-medium { margin-top: var(--s2); font-size: var(--lead); font-style: italic; line-height: 1.3; }
+.box-sum { margin-top: var(--s4); max-width: 34em; text-wrap: pretty; }
+
+/* the small print on the back of the box */
+.small-print {
+  margin: var(--s5) 0 0;
+  max-width: 34em;
+  padding-top: calc(var(--s2) + 8px);
+  background: var(--tt) left top / 100% 8px no-repeat;
+}
+.sp {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: baseline;
+  padding-block: var(--s2);
+  background: var(--dots) left bottom / 6px 2px repeat-x;
+}
+.sp:last-child { background: none; }
+.sp dd { margin: 0; }
+
+/* the way to play: one framed link each, its host in mono beside the label */
+.box-ways { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+.way {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 3rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  text-decoration: none;
+}
+.way .px { width: 12px; height: 12px; }
+.way-host { font-weight: 400; }
+.way:hover { background: var(--ink); color: var(--paper); }
+
+@media (min-width: 1000px) {
+  .box.is-pic { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s7); }
+  .box.is-pic.mirror { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .box.is-ph { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s7); }
+  .box.mirror .box-front { order: 2; }
+}
+
+@media (max-width: 639px) {
+  .shelf { gap: var(--s8); margin-top: var(--s7); }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

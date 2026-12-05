@@ -10,7 +10,7 @@
  * of steps from a start fixed by the catalogue order.
  *
  * Two charts: 'land' for a landscape screen and 'port' for a phone held upright. Units are the
- * chart's own (1600 x 900, 400 x 840); the browser scales them to the frame.
+ * chart's own (1600 x 900, 400 x 980); the browser scales them to the frame.
  */
 import type { Realm } from '../shared/atlas';
 
@@ -40,7 +40,7 @@ export interface FrameSpec {
   gap: number;
   /** a title's estimate: units per character, the widest line, the line height */
   label: { unit: number; maxW: number; lineH: number } | null;
-  /** corners the bodies keep out of: the cartouche and the legend */
+  /** corners the bodies keep out of: the legend */
   keepOut: Rect[];
   margin: number;
 }
@@ -53,65 +53,66 @@ export const FRAMES: Record<FrameId, FrameSpec> = {
     R0: 74,
     S: 64,
     reach: 60,
-    cores: { art: { x: 640, y: 470 }, code: { x: 1240, y: 300 }, models: { x: 760, y: 190 }, writing: { x: 1330, y: 735 } },
+    // five wells: Art west, Models north, Code north-east, Games south, Writing south-east
+    cores: { art: { x: 470, y: 470 }, games: { x: 820, y: 660 }, code: { x: 1290, y: 270 }, models: { x: 760, y: 180 }, writing: { x: 1370, y: 765 } },
     // the models are all of one year: their well sits left of the sign, so the bodies clear it
-    signs: { art: { x: 640, y: 440 }, code: { x: 1240, y: 272 }, models: { x: 905, y: 170 }, writing: { x: 1330, y: 712 } },
+    signs: { art: { x: 470, y: 440 }, games: { x: 840, y: 635 }, code: { x: 1290, y: 242 }, models: { x: 905, y: 160 }, writing: { x: 1370, y: 742 } },
     signSize: {
       art: { w: 250, h: 190, nameH: 96 },
-      code: { w: 250, h: 170, nameH: 74 },
-      models: { w: 250, h: 140, nameH: 50 },
-      writing: { w: 270, h: 140, nameH: 50 },
+      games: { w: 250, h: 150, nameH: 54 },
+      code: { w: 260, h: 176, nameH: 74 },
+      models: { w: 260, h: 150, nameH: 54 },
+      writing: { w: 280, h: 150, nameH: 54 },
     },
     bearings: {
-      'art:Games': -45,
-      'art:Sketches': 50,
-      'art:Video': 125,
-      'art:Shaders': -140,
-      'code:DSPy': 150,
+      'art:Sketches': -60,
+      'art:Video': 150,
+      'art:Shaders': -150,
+      'games:*': 165,
+      'code:DSPy': -150,
       'code:*': -20,
-      'models:*': -160,
-      'writing:*': -150,
+      'models:*': -125,
+      'writing:*': -170,
     },
     // a little more than the markers' half-size: on a short screen they keep their minimum size
-    radius: { art: 39, code: 36, models: 36, writing: 35 },
+    radius: { art: 39, games: 37, code: 36, models: 36, writing: 35 },
     gap: 16,
-    label: { unit: 7.4, maxW: 190, lineH: 19 },
-    keepOut: [
-      { x: 0, y: 0, w: 330, h: 150 },
-      { x: 0, y: 700, w: 330, h: 200 },
-    ],
+    // titles at 16px: about 8.6 units a character at the narrowest landscape screen
+    label: { unit: 8.6, maxW: 220, lineH: 22 },
+    keepOut: [{ x: 0, y: 625, w: 460, h: 275 }],
     margin: 24,
   },
   port: {
     id: 'port',
     W: 400,
-    H: 840,
+    H: 980,
     R0: 46,
     S: 25,
     reach: 22,
-    // four bands down the phone, zig-zag: each realm's sign to one side, its well and works on the
+    // five bands down the phone, zig-zag: each realm's sign to one side, its well and works on the
     // open side, so no title runs under another realm's door
-    cores: { art: { x: 200, y: 175 }, code: { x: 160, y: 612 }, models: { x: 245, y: 400 }, writing: { x: 255, y: 748 } },
+    cores: { art: { x: 200, y: 170 }, games: { x: 255, y: 405 }, models: { x: 150, y: 585 }, code: { x: 250, y: 755 }, writing: { x: 150, y: 905 } },
     // on a phone a sign stacks: name, count, door
-    signs: { art: { x: 200, y: 150 }, code: { x: 300, y: 582 }, models: { x: 100, y: 380 }, writing: { x: 110, y: 726 } },
+    signs: { art: { x: 200, y: 145 }, games: { x: 105, y: 385 }, models: { x: 300, y: 565 }, code: { x: 105, y: 733 }, writing: { x: 295, y: 872 } },
     // heights at the smallest phone's scale (0.85px per unit): name, count, door
     signSize: {
       art: { w: 150, h: 140, nameH: 52 },
-      code: { w: 156, h: 126, nameH: 38 },
-      models: { w: 170, h: 112, nameH: 26 },
-      writing: { w: 184, h: 112, nameH: 26 },
+      games: { w: 170, h: 116, nameH: 28 },
+      code: { w: 170, h: 116, nameH: 28 },
+      models: { w: 170, h: 116, nameH: 28 },
+      writing: { w: 184, h: 116, nameH: 28 },
     },
     bearings: {
-      'art:Games': 130,
-      'art:Sketches': 30,
-      'art:Video': -60,
-      'art:Shaders': -130,
-      'code:DSPy': 180,
-      'code:*': 180,
-      'models:*': 0,
-      'writing:*': 0,
+      'art:Sketches': -40,
+      'art:Video': 140,
+      'art:Shaders': -140,
+      'games:*': 0,
+      'code:DSPy': 0,
+      'code:*': 0,
+      'models:*': 180,
+      'writing:*': 180,
     },
-    radius: { art: 22, code: 21, models: 21, writing: 21 },
+    radius: { art: 22, games: 21, code: 21, models: 21, writing: 21 },
     gap: 6,
     label: null,
     keepOut: [],

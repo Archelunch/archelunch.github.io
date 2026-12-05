@@ -54,15 +54,16 @@
   --serif: 'EB Garamond Variable', 'EB Garamond Fallback', serif;
   --mono: 'IBM Plex Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* type sizes: six a page */
-  --small: 0.875rem;
-  --code: 0.9375rem;
-  /* older names, kept as aliases: the home page uses them */
-  --label: var(--small);
+  /* type sizes: six a page. Garamond's x-height is small, so the text sizes run large:
+     16 / 21 / 25, with the capitals of a label a pixel under the small size */
+  --small: 1rem;
+  --code: 1rem;
+  --label: 0.9375rem;
+  /* an older name, kept as an alias: the home page uses it */
   --meta: var(--small);
-  --body: 1.1875rem;
-  --lead: 1.375rem;
-  --title: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
+  --body: 1.3125rem;
+  --lead: 1.5625rem;
+  --title: clamp(2.25rem, 1.8rem + 1.3vw, 3.125rem);
   --display: clamp(2.75rem, 1rem + 5.4vw, 6rem);
 
   /* Garamond weights; raised on an ink wall (html.realm-art, .m-art) */
@@ -81,7 +82,7 @@
   --s9: 6rem;
 
   --pad: clamp(1rem, 4vw, 3rem);
-  --wide: 84rem;
+  --wide: 100rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* a thick and a thin rule, as under a title, on the bit grid */
@@ -186,7 +187,7 @@ button { font: inherit; color: inherit; }
 }
 .label {
   font-family: var(--serif);
-  font-size: var(--small);
+  font-size: var(--label);
   font-weight: var(--w-strong);
   line-height: 1.2;
   letter-spacing: 0.08em;
@@ -335,16 +336,17 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 640px) {
-  :root { --pad: 1rem; --code: 0.8125rem; }
+  :root { --pad: 1rem; --code: 0.875rem; }
   .mast { padding-top: var(--s1); }
   /* the nav takes its own row under the wordmark, spread across it */
   .mast-nav { width: 100%; }
   .mast-nav ul { justify-content: space-between; gap: 0; }
   .mast-nav li:first-child a { padding-left: 0; }
 }
-/* a phone: About gives way (it is every page's foot, a scroll away), so the realms keep one row */
+/* a phone: About and Substack give way (both are every page's foot, a scroll away), so the
+   five realms keep one row */
 @media (max-width: 520px) {
-  .mast-nav .nav-about { display: none; }
+  .mast-nav .nav-about, .mast-nav .nav-sub { display: none; }
 }
 /* the narrowest phones: tighter padding keeps the links on one row; each stays 44px */
 @media (max-width: 400px) {
@@ -435,6 +437,15 @@ button { font: inherit; color: inherit; }
 .rh-name .display { margin-left: -0.04em; }
 .rh-blurb { margin-top: var(--s4); max-width: 40ch; text-wrap: pretty; }
 .rh-count { margin-top: var(--s2); }
+/* the contents, as a book prints them: a title, dots, its date or count */
+.rh-toc { width: 24rem; max-width: 100%; }
+.rh-toc-h { padding-bottom: var(--s2); border-bottom: 2px solid currentColor; }
+.rh-toc-l { list-style: none; margin: 0; padding: 0; }
+.rh-toc-l li { display: flex; align-items: baseline; gap: var(--s2); padding-block: var(--s1); }
+.rh-toc-l a { min-width: 0; padding-block: 0.35rem; text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: break-word; }
+.rh-toc-l a.is-machine { font-family: var(--mono); font-weight: 500; font-size-adjust: ex-height 0.4; }
+.rh-lead { flex: 1 1 2rem; height: 2px; background: var(--dots) left bottom / 6px 2px repeat-x; }
+.rh-toc-l .meta { flex: none; }
 @media (max-width: 760px) {
   .realm-head { grid-template-columns: minmax(0, 1fr); margin-top: var(--s5); }
 }

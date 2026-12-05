@@ -1,7 +1,7 @@
 /*
  * A Map of the Lab. The first screen is a chart in two tones: the engraved field on a canvas,
  * and over it the realms' signs (name, count, door), the year labels, the markers with their
- * titles, a small cartouche, a legend, and a caption that follows the reader's attention.
+ * titles, a legend, and a caption that follows the reader's attention.
  * Two charts: landscape, and portrait for a phone held upright.
  *
  * The realm names read in proportion to what each realm holds: Art the largest, Writing the
@@ -92,7 +92,7 @@
 }
 .sign-art { --nm: var(--nm-l); }
 .sign-code { --nm: var(--nm-m); }
-.sign-models, .sign-writing { --nm: var(--nm-s); }
+.sign-games, .sign-models, .sign-writing { --nm: var(--nm-s); }
 .sign-name {
   grid-area: name;
   padding-left: 0.12em; /* balances the tracking after the last capital */
@@ -146,11 +146,13 @@
   --pw0: clamp(46px, 3.3cqw, 58px);
   --ph0: clamp(58px, 4.2cqw, 74px);
   --g0: clamp(60px, 4.4cqw, 76px);
+  --x0: clamp(58px, 4.2cqw, 74px);
   --d: var(--d0);
   --c: var(--c0);
   --pw: var(--pw0);
   --ph: var(--ph0);
   --g: var(--g0);
+  --hx: var(--x0);
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -234,6 +236,15 @@
 }
 .mk-gem .mk-pic { inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 
+/* Games: hex tiles, as on a wargame's or a tabletop map's hex paper */
+.mk-hex {
+  width: var(--hx);
+  height: calc(var(--hx) * 0.866);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: var(--ink);
+}
+.mk-hex .mk-pic { inset: 3px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+
 /* Writing: a page with its corner turned down */
 .mk-page {
   width: var(--pw);
@@ -262,6 +273,7 @@
     --pw: round(down, var(--pw0), 2px);
     --ph: round(down, var(--ph0), 2px);
     --g: round(down, var(--g0), 2px);
+    --hx: round(down, var(--x0), 4px);
   }
 }
 
@@ -294,29 +306,6 @@
 .mk.is-partner .mk-label { color: var(--rubric); }
 .mk:hover .mk-label, .mk.is-hot .mk-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
-/* ———————————————————— the cartouche ———————————————————— */
-
-.cartouche {
-  position: absolute;
-  left: var(--s5);
-  top: var(--s4);
-  z-index: 4;
-  max-width: 16rem;
-  padding: var(--s2) var(--s4) var(--s3);
-  border: 6px double var(--ink);
-  background: var(--paper);
-  text-align: center;
-}
-.ct-title {
-  font-size: var(--lead);
-  font-style: italic;
-  font-weight: var(--w-text);
-  line-height: 1.15;
-  text-wrap: balance;
-}
-.ct-by { margin-top: var(--s2); font-size: var(--small); }
-.ct-by .sep { padding-inline: var(--s1); }
-
 /* ———————————————————— the legend ———————————————————— */
 
 .legend {
@@ -334,8 +323,10 @@
   list-style: none;
   margin: 0 0 var(--s2);
   padding: 0 0 var(--s2);
-  display: flex;
-  gap: var(--s4);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: var(--s2) var(--s4);
   border-bottom: 2px solid var(--ink);
 }
 .lg-marks li { display: inline-flex; align-items: center; gap: var(--s2); }
@@ -387,6 +378,21 @@
   background: var(--paper) var(--hatch-model) 0 0 / 12px 12px;
   image-rendering: pixelated;
 }
+.lg-games {
+  position: relative;
+  width: 26px;
+  height: 22px;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(var(--ink), var(--ink));
+}
+.lg-games::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: var(--paper) var(--hatch-game) 0 0 / 12px 12px;
+  image-rendering: pixelated;
+}
 /* a map's scale bar: a year, in alternate quarters of ink and paper */
 .lg-bar {
   flex: none;
@@ -397,7 +403,7 @@
 }
 .lg-line { flex: none; width: 40px; height: 10px; overflow: visible; }
 .lg-line path { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.lg-dots path { stroke-dasharray: 2 4; }
+.lg-dots path, .lg-fold path { stroke-dasharray: 2 4; }
 .lg-dash path { stroke-dasharray: 6 6; }
 
 /* ———————————————————— the caption ———————————————————— */
@@ -488,48 +494,31 @@
   .year-l[data-off~='port'], .year-l.is-clash { display: none; }
   /* the title strip and the chart fill the first screen; the legend follows below it */
   .map-box { height: auto; min-height: 0; }
-  /* four realms want a little more than one screen: the chart takes its own height at the full
-     width, up to a screen and a fifth, and the page scrolls on into it */
-  .map-plot { flex: none; height: min(100vw * 840 / 400, max(26rem, (100svh - var(--mast-h, 6.5rem) - 3.25rem) * 1.2)); }
+  /* five realms want more than one screen: the chart takes its own height at the full width,
+     up to a screen and a half, and the page scrolls on into it */
+  .map-plot { flex: none; height: min(100vw * 980 / 400, max(26rem, (100svh - var(--mast-h, 6.5rem)) * 1.5)); }
   .map-frame {
-    aspect-ratio: 400 / 840;
-    width: min(100cqw, 100cqh * 400 / 840);
+    aspect-ratio: 400 / 980;
+    width: min(100cqw, 100cqh * 400 / 980);
   }
   .sign { grid-template-areas: 'name' 'n' 'door'; gap: var(--s1); }
   .door { min-height: 2.75rem; margin-top: var(--s1); }
   .sign-art { --nm: var(--display); }
-  .sign-code { --nm: var(--title); }
-  .sign-models, .sign-writing { --nm: var(--lead); }
+  .sign-code, .sign-games, .sign-models, .sign-writing { --nm: var(--lead); }
   .mk {
     --d0: clamp(34px, 10cqw, 44px);
     --c0: clamp(32px, 9.5cqw, 42px);
     --pw0: clamp(28px, 8.5cqw, 36px);
     --ph0: clamp(36px, 11cqw, 46px);
     --g0: clamp(36px, 11cqw, 46px);
+    --x0: clamp(36px, 11cqw, 46px);
   }
   .mk-page { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
   .mk-page::after { width: 11px; height: 11px; }
   /* only the newest two of each realm carry their titles; the rest show theirs when chosen */
   .mk:not(.on-port) .mk-label, .map.is-live .mk.on-port:not(.lb-on, .lb-measure) .mk-label { display: none; }
   .mk.is-hot .mk-label, .mk:focus-visible .mk-label { display: block; }
-  /* the cartouche is the sheet's title strip, above the chart; the legend a strip below */
-  .cartouche {
-    position: relative;
-    left: auto;
-    top: auto;
-    max-width: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 var(--s3);
-    padding: var(--s2) var(--pad);
-    border: 0;
-    border-bottom: 2px solid var(--ink);
-    text-align: left;
-  }
-  .ct-title { font-size: var(--small); }
-  .ct-by { margin-top: 0; }
+  /* the legend is a strip below the chart */
   .legend {
     position: relative;
     left: auto;
@@ -542,7 +531,7 @@
     border: 0;
     border-top: 2px solid var(--ink);
   }
-  .lg-marks { margin: 0; padding: 0; border: 0; gap: var(--s3); }
+  .lg-marks { display: flex; flex-wrap: wrap; margin: 0; padding: 0; border: 0; gap: var(--s1) var(--s3); }
   .lg-key { margin-top: 0; gap: var(--s2); }
   .lg-bar { width: 2rem; }
   .lg-line { width: 28px; }

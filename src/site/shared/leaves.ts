@@ -52,6 +52,10 @@ export interface Leaf {
   pypi?: string;
   /** a model's Hugging Face "owner/name" */
   hf?: string;
+  /** short facts, as a game's box prints them */
+  facts: { k: string; v: string }[];
+  /** every link the entry names, in its order */
+  links: { label: string; href: string }[];
   /** the install line, when the work is installed with pip */
   install?: string;
   /** a second home in another realm */
@@ -129,6 +133,8 @@ export function getLeaves(): Promise<Leaf[]> {
           repo: d.repo,
           pypi: d.pypi,
           hf: d.hf,
+          facts: d.facts,
+          links: d.links,
           install: d.source?.startsWith('pip install ') ? d.source : undefined,
           bridge: bridge ? { ...link(w.slug, bridge.toward), href: realmHref(bridge.toward, w.slug) } : undefined,
           threads,

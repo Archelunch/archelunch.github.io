@@ -59,7 +59,7 @@ const short = (t: string) => t.split(/[:.](?:\s|$)/)[0];
     <Masthead current="code" />
 
     <main id="main" tabindex="-1">
-      <RealmHead realm="code" count={count} />
+      <RealmHead realm="code" count={count} contents={sheet.flatMap((d) => d.items).map(({ l }) => ({ label: l.title, href: `#${l.slug}`, note: l.date, machine: l.machine }))} />
 
       <p class="key">
         <span class="key-k">Key to the listings:</span>{' '}

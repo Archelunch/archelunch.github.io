@@ -44,7 +44,7 @@ const essays = leaves.map((l, k) => {
     <Masthead current="writing" />
 
     <main id="main" tabindex="-1">
-      <RealmHead realm="writing" count={essays.length} noun={['essay', 'essays']} />
+      <RealmHead realm="writing" count={essays.length} noun={['essay', 'essays']} contents={essays.map(({ l }) => ({ label: l.title.split(/[:.]\s/)[0], href: `#${l.slug}`, note: l.date }))} />
 
       <div class="room">
         {essays.map(({ l, mirror, read, quote, code }) => (

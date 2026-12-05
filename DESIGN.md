@@ -1,6 +1,6 @@
 ---
 name: Pavlukhin Lab
-description: An engraved map of a lab in four realms (Art, Code, Models, Writing), each with its own material, in one 1-bit printed world.
+description: An engraved map of a lab in five realms (Art, Games, Code, Models, Writing), each with its own material, in one 1-bit printed world.
 colors:
   paper: "#f7f0e4"
   ink: "#2f1f15"
@@ -21,28 +21,28 @@ typography:
     textTransform: uppercase
   title:
     fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
-    fontSize: "clamp(2rem, 1.6rem + 1.2vw, 2.75rem)"
+    fontSize: "clamp(2.25rem, 1.8rem + 1.3vw, 3.125rem)"
     fontWeight: 500
     lineHeight: 1.1
   section:
     fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
-    fontSize: "clamp(2rem, 1.6rem + 1.2vw, 2.75rem)"
+    fontSize: "clamp(2.25rem, 1.8rem + 1.3vw, 3.125rem)"
     fontWeight: 400
     fontStyle: italic
     lineHeight: 1.1
   lead:
     fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
-    fontSize: "1.375rem"
+    fontSize: "1.5625rem"
     fontWeight: 400
     lineHeight: 1.4
   body:
     fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
-    fontSize: "1.1875rem"
+    fontSize: "1.3125rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
     fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
-    fontSize: "0.875rem"
+    fontSize: "0.9375rem"
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: "0.08em"
@@ -73,10 +73,10 @@ spacing:
   pad: "clamp(1rem, 4vw, 3rem)"
   wide: "84rem"
 components:
-  masthead: "Wordmark (spaced caps) and one nav: Art · Code · Models · Writing · About · Substack ↗. Its own row on phones, where About gives way; every link at least 44px."
-  map: "The home hero: a 1-bit engraved gravity chart. Four realm wells, contour lines on a 2px bit grid, year rings, dithered markers, threads and bridges, a cartouche and a legend."
+  masthead: "Wordmark (spaced caps) and one nav: Art · Games · Code · Models · Writing · About · Substack ↗. Its own row on phones, where About and Substack give way; every link at least 44px."
+  map: "The home hero: a 1-bit engraved gravity chart. Five realm wells, contour lines on a 2px bit grid, year rings (a run of empty years folds into one double ring), dithered markers, threads and bridges, and a legend. No title cartouche: the owner asked for it to go."
   door: "A bordered link, 'Enter Art →', at least 44px tall, with the pixel arrow. Ink fill on hover."
-  room: "One of four panels under the map, two by two, in its realm's material, holding its newest works."
+  room: "One of five panels under the map (Art and Games; Models across the width; Code and Writing), in its realm's material, holding its newest works."
   plate: "A picture in a double plate mark. True colour at rest; enters once as its Atkinson print and dissolves to colour."
   listing: "A README excerpt highlighted at build time in two-colour printing, with a hatched tractor margin."
   viewer: "A dialog: the plate on two thirds, the label on one third. Deep-linked by hash; Back closes it; optional 'Run it live' embed."
@@ -88,7 +88,7 @@ components:
 
 ## Overview
 
-The site is a map of a lab with four realms: **Art** (shaders, sketches, video, games), **Code** (open-source experiments, mostly around DSPy), **Models** (the open-weight KVARK Sparkle models from Egzakta AI Lab) and **Writing** (essays first published on Substack). The realms are kept apart, each in its own material, and the home page draws all four as one engraved chart.
+The site is a map of a lab with five realms: **Art** (shaders, sketches, video), **Games** (things to play), **Code** (open-source experiments, mostly around DSPy), **Models** (the open-weight KVARK Sparkle models from Egzakta AI Lab) and **Writing** (essays first published on Substack). The realms are kept apart, each in its own material, and the home page draws all five as one engraved chart.
 
 The owner's brief is "simple visuals, abstract/retro, meta-classic". It is met as a classic book crossed with 1-bit printing, in the spirit of a game like Return of the Obra Dinn. The retro lives in the **rendering**: dithered plates, hatching, the 2px bit grid and the dissolve between pages. It never lives in the type. Pixel and distressed fonts were tried and rejected.
 
@@ -109,7 +109,7 @@ The owner's brief is "simple visuals, abstract/retro, meta-classic". It is met a
 
 ### Named Rules
 - One red, and it means something: newest, here, or lit.
-- Realm materials: Art is the ink wall (paper-coloured type on ink), Code is squared engineering paper, Models is ruled log paper with a ledger's double margin rule, Writing is laid paper.
+- Realm materials: Art is the ink wall (paper-coloured type on ink), Games is hex paper, Code is squared engineering paper, Models is ruled log paper with a ledger's double margin rule, Writing is laid paper.
 
 ## Typography
 
@@ -121,11 +121,12 @@ The scale has six sizes:
 
 | Size | Desktop | Phone |
 |---|---|---|
-| small | 14 | 14 |
-| code | 15 | 13 |
-| body | 19 | 19 |
-| lead | 22 | 22 |
-| title | 43 | 32 |
+| small | 16 | 16 |
+| label (caps) | 15 | 15 |
+| code | 16 | 14 |
+| body | 21 | 21 |
+| lead | 25 | 25 |
+| title | 50 | 36 |
 | display | 94 | 44 |
 
 ### Hierarchy
@@ -145,8 +146,10 @@ The scale has six sizes:
 
 - **Width:** `min(100% - 2 × pad, 84rem)`.
 - **Spacing:** one scale, `s1` to `s9`.
-- **Home:** the map takes the first screen, `min(100svh − masthead, 52rem)`; on a phone it may run to 1.2 screens. The four rooms sit below it, two by two on desktop (Art and Models over Code and Writing, so the code and the essays about it sit side by side), stacked once on phones.
+- **Home:** the map takes the first screen, `min(100svh − masthead, 52rem)`; on a phone it may run to 1.5 screens. The five rooms sit below it on desktop in three rows: Art and Games, Models across the width, then Code and Writing, so the code and the essays about it sit side by side), stacked once on phones.
 - **Art:** each district (Shaders, Sketches, Video, Games) opens with one print hung large beside its wall label, then pairs hung larger and smaller. Only real pictures hang large.
+- **Games:** each game laid out as its box: the picture as the front, the back beside it (name, medium, a line, the small print of facts from the entry's `facts`, the way to play). Pictured games first, alternating sides.
+- **Realm heads:** beside the name, where the page is wide, a book's contents: each work or district led by dots to its date or count.
 - **Code:** a ruled specimen sheet on squared paper, in two columns on desktop.
 - **Models:** one test report per model. On desktop: what it is on the left (sticky), the exhibits on the right. Every number comes from the model card (`src/site/shared/models.ts`). There is no code on this page: a checkpoint is shown by what was measured.
 - **Writing:** two essays alternate sides like an open book.
@@ -162,16 +165,16 @@ Rectangles with square corners throughout. The only round shapes are the coin ma
 ## Components
 
 ### Masthead
-The wordmark "PAVLUHIN LAB" in spaced caps, plus one nav: Art · Code · Models · Writing · About · Substack ↗. Below 520px About gives way, so the nav keeps one row. The current page is in rubric and underlined. The wordmark prints in once, through dither, on the home page only.
+The wordmark "PAVLUHIN LAB" in spaced caps, plus one nav: Art · Games · Code · Models · Writing · About · Substack ↗. Below 520px About and Substack give way (both are in the footer), so the nav keeps one row. The current page is in rubric and underlined. The wordmark prints in once, through dither, on the home page only.
 
 ### The Map (signature)
 - **Field:** the potential of three realm masses plus a small mass for each work, drawn as 1-bit contour lines at 2px per bit. It has 9 levels with every 4th bolder, and the paper is cleared under all lettering.
 - **Placement:** a work's distance from its realm's core is its age, one dotted year ring per year.
-- **Markers:** Art works are dithered coins, Code works are slips of their real listing, models are diamonds in a halftone screen (the line is called Sparkle), essays are dog-eared pages.
+- **Markers:** Art works are dithered coins, Code works are slips of their real listing, models are diamonds in a halftone screen (the line is called Sparkle), games are hex tiles (hex paper is the tabletop map's sheet), essays are dog-eared pages.
 - **Labels:** all 21 titles are shown on desktop; on phones, the newest per realm.
 - **Threads and bridges:** threads (dotted, rubric when lit) join works that are about each other. Bridges (dashed) point to a work's second realm.
 - **Pointer:** the pointer is a small test mass that bends the field. It is off on touch screens and under reduced motion.
-- **Reaching works:** every marker is a real link to its work, and a "List all 21 works" disclosure sits under the map.
+- **Reaching works:** every marker is a real link to its work, and a "List all 22 works" disclosure sits under the map.
 
 ### Door
 A bordered link with the pixel arrow, at least 44px tall, filled with ink on hover. This is the only button style that leads somewhere.

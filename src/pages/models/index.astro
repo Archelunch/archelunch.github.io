@@ -62,7 +62,7 @@ const waffle = (changed: number, total: number) => {
     <Masthead current="models" />
 
     <main id="main" tabindex="-1">
-      <RealmHead realm="models" count={reports.length} noun={['model', 'models']} />
+      <RealmHead realm="models" count={reports.length} noun={['model', 'models']} contents={reports.map(({ l }) => ({ label: l.title, href: `#${l.slug}`, note: l.date, machine: true }))} />
 
       <div class="log">
         {reports.map(({ l, m, max }) => {

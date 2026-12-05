@@ -68,13 +68,13 @@ const id = (s: string) => s.toLowerCase().replace(/\W+/g, '-');
 <!doctype html>
 <html lang="en" class="realm-art">
   <head>
-    <Head title="Art · Pavlukhin Lab" description="Shaders, sketches, video and games by Michael Pavlukhin." />
+    <Head title="Art · Pavlukhin Lab" description="Shaders, sketches and video by Michael Pavlukhin." />
   </head>
   <body>
     <Masthead current="art" />
 
     <main id="main" tabindex="-1">
-      <RealmHead realm="art" count={count} />
+      <RealmHead realm="art" count={count} contents={wall.map((d) => ({ label: d.name, href: `#d-${id(d.name)}`, note: String(d.items.length) }))} />
 
       {wall.map((d) => (
         <section class="district" aria-labelledby={`d-${id(d.name)}`}>

@@ -16,7 +16,7 @@ import { atkinson, hatch, ramp, INK_RGB, PAPER_RGB } from '../shared/plates';
 import { Engraving, INK, RUB, type Mass, type Cut } from './field';
 import { placeTitles, type LBox } from './layout';
 
-type Realm = 'art' | 'code' | 'models' | 'writing';
+type Realm = 'art' | 'games' | 'code' | 'models' | 'writing';
 type FrameId = 'land' | 'port';
 interface Pt { x: number; y: number }
 interface FrameData {
@@ -26,6 +26,8 @@ interface FrameData {
   S: number;
   cores: Record<Realm, Pt>;
   rings: Record<Realm, number>;
+  /** rings drawn double, where a run of empty years was folded out */
+  folds: Record<Realm, number[]>;
 }
 interface WorkData {
   slug: string;
@@ -313,7 +315,11 @@ export function mountMap() {
       ...data.works.map((w) => ({ x: w[id].x, y: w[id].y, m: T.work, e: T.workE })),
     ];
     const rings = (Object.keys(f.cores) as Realm[]).flatMap((r) =>
-      Array.from({ length: f.rings[r] }, (_, i) => ({ x: f.cores[r].x, y: f.cores[r].y, r: f.R0 + f.S * (i + 1) })),
+      Array.from({ length: f.rings[r] }, (_, i) => {
+        const ring = { x: f.cores[r].x, y: f.cores[r].y, r: f.R0 + f.S * (i + 1) };
+        // a fold: a second ring three bits outside the first
+        return f.folds?.[r]?.includes(i + 1) ? [ring, { ...ring, r: ring.r + 6 / s }] : [ring];
+      }).flat(),
     );
     const bw = Math.ceil(pw / 2), bh = Math.ceil(ph / 2);
     canvas.width = bw;

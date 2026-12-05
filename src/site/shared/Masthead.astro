@@ -9,12 +9,13 @@
 import Px from './Px.astro';
 
 interface Props {
-  current: 'home' | 'art' | 'code' | 'models' | 'writing' | 'none';
+  current: 'home' | 'art' | 'games' | 'code' | 'models' | 'writing' | 'none';
 }
 const { current } = Astro.props;
 const home = current === 'home';
 const items = [
   { id: 'art', label: 'Art', href: '/art/' },
+  { id: 'games', label: 'Games', href: '/games/' },
   { id: 'code', label: 'Code', href: '/code/' },
   { id: 'models', label: 'Models', href: '/models/' },
   { id: 'writing', label: 'Writing', href: '/writing/' },
@@ -61,7 +62,7 @@ const Mark = home ? 'h1' : 'p';
       {items.map((it) => (
         <li class={`nav-${it.id}`}><a href={it.href} aria-current={it.id === current ? 'page' : undefined}>{it.label}</a></li>
       ))}
-      <li><a href="https://meandnotes.substack.com" rel="me">Substack<Px name="out" /></a></li>
+      <li class="nav-sub"><a href="https://meandnotes.substack.com" rel="me">Substack<Px name="out" /></a></li>
     </ul>
   </nav>
 </header>

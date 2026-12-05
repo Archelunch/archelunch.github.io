@@ -1,7 +1,8 @@
 /*
- * HOME, under the map: four rooms, two by two. Each room is made of its realm's material, the
- * same as the realm page it leads to: Art the ink wall (printed in reverse), Code squared
- * paper, Models ruled log paper, Writing laid paper. Everything is readable at rest and nothing moves under the
+ * HOME, under the map: five rooms in three rows (Art and Games; Models across the width; Code
+ * and Writing). Each room is made of its realm's material, the same as the realm page it leads
+ * to: Art the ink wall (printed in reverse), Games hex paper, Code squared paper, Models ruled
+ * log paper, Writing laid paper. Everything is readable at rest and nothing moves under the
  * pointer. On a phone the rooms stack, each once.
  * The room names share --nm-m with the map's CODE (map.css); the quote shares --nm-s.
  */
@@ -38,7 +39,13 @@
   background-color: var(--paper);
   background-image: repeating-linear-gradient(180deg, transparent 0 30px, oklch(0.255 0.03 52 / 0.075) 30px 32px);
 }
-.m-art, .m-code, .m-models, .m-writing { border: 2px solid #2f1f15; }
+.m-games {
+  /* hex paper: the sheet a tabletop map is drawn on */
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='55' shape-rendering='crispEdges'%3E%3Cpath d='M16 0L32 9.2V27.5L16 36.7L0 27.5V9.2ZM16 36.7V55' fill='none' stroke='%232f1f15' stroke-opacity='0.11' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: 32px 55px;
+}
+.m-art, .m-games, .m-code, .m-models, .m-writing { border: 2px solid #2f1f15; }
 
 /* ———————————————————— the rooms ———————————————————— */
 
@@ -52,8 +59,14 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'art games' 'models models' 'code writing';
   gap: var(--s3);
 }
+.m-art { grid-area: art; }
+.m-games { grid-area: games; }
+.m-models { grid-area: models; }
+.m-code { grid-area: code; }
+.m-writing { grid-area: writing; }
 .tp-room {
   min-width: 0;
   display: flex;
@@ -190,7 +203,7 @@
   vertical-align: top;
   overflow-wrap: anywhere;
 }
-.tp-code {
+.tp-sheet .tp-code {
   margin: var(--s3) var(--s4);
   /* the opening of the README, cut at a whole line */
   max-height: 10lh;
@@ -240,6 +253,33 @@
 .tp-fig-then { margin-top: var(--s2); font-style: italic; }
 .tp-fig-who { font-family: var(--mono); font-weight: 500; font-size-adjust: ex-height 0.4; overflow-wrap: anywhere; }
 
+/* across the whole width: the head and the way in on the left, the saving and the models beside */
+@media (min-width: 1024px) {
+  .m-models {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: var(--s7);
+  }
+  .m-models .tp-head { grid-column: 1; grid-row: 1; }
+  .m-models .tp-foot { grid-column: 1; grid-row: 3; padding-top: var(--s5); }
+  .m-models .tp-show {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--s6);
+    padding-block: 0;
+  }
+}
+
+/* ———————————————————— Games: their pictures as a pair, each with its medium ———————————————————— */
+
+.tp-medium { font-style: italic; }
+/* a game's picture hangs across the room, one under another */
+.tp-boxes { grid-template-columns: minmax(0, 1fr); }
+
 /* ———————————————————— the thread between two rooms ———————————————————— */
 
 .tp-threads {
@@ -264,7 +304,7 @@
 
 @media (max-width: 1023px) {
   .tp { margin-top: var(--s7); }
-  .tp-rooms { grid-template-columns: minmax(0, 1fr); }
+  .tp-rooms { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'art' 'games' 'models' 'code' 'writing'; }
   .tp-threads { display: none; }
 }
 @media (max-width: 639px) {

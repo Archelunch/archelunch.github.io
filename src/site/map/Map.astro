@@ -1,13 +1,13 @@
 ---
 /**
- * A Map of the Lab: the home page's first screen, an engraved 1-bit chart. Art, Code, Models and
- * Writing are wells whose mass is their count of works; the field between them is cut in the
+ * A Map of the Lab: the home page's first screen, an engraved 1-bit chart. Art, Games, Code,
+ * Models and Writing are wells whose mass is their count of works; the field between them is cut in the
  * browser as equipotential contours (map.ts, field.ts). Every work is a body set by layout.ts
- * at build time: its age is its distance from the core (one dotted ring per year), its district
- * its bearing. Each realm's name carries its count and a door, the way in.
+ * at build time: its age is its distance from the core (one dotted ring per year; a run of years
+ * with no work folds into one double ring), its district its bearing. Each realm's name carries its count and a door, the way in.
  *
  * What is HTML here, and so works without script: the doors, every marker (a real link, realm
- * by realm, newest first) with its title, the year labels, the cartouche, the legend and the
+ * by realm, newest first) with its title, the year labels, the legend and the
  * list of all works. What script adds: the engraved field with its threads and bridges, the
  * markers printed in 1-bit (colour under the pointer or focus), titles placed clear of each
  * other, the caption, and the pointer as a small test mass the contours lean toward.
@@ -27,12 +27,41 @@ const workOf = new Map(works.map((w) => [w.slug, w]));
 const leafOf = new Map(leaves.map((l) => [l.slug, l]));
 
 const years = works.map((w) => w.year);
-const firstYear = Math.min(...years);
 const lastYear = Math.max(...years);
-/** the outer edge of "now": the end of the newest year */
-const END = Date.UTC(lastYear + 1, 0, 1);
 const YEAR = 365.2425 * 864e5;
-const ageOf = (slug: string) => (END - workOf.get(slug)!.placed.getTime()) / YEAR;
+
+/**
+ * The years each realm's rings stand for, newest first: one band a year from the newest year
+ * back to the realm's oldest work, except that a run of two or more years with no work in the
+ * realm is folded out, and the band after it is drawn behind a double ring.
+ */
+const bandsOf = Object.fromEntries(
+  REALMS.map((r) => {
+    const has = new Set(works.filter((w) => leafOf.get(w.slug)?.realm === r.id).map((w) => w.year));
+    const oldest = has.size ? Math.min(...has) : lastYear;
+    const bands: { year: number; fold: boolean }[] = [];
+    let fold = false;
+    for (let y = lastYear; y >= oldest; ) {
+      if (has.has(y) || y === lastYear) { bands.push({ year: y, fold }); fold = false; y--; continue; }
+      let z = y;
+      while (z >= oldest && !has.has(z)) z--;
+      if (y - z >= 2) { fold = true; y = z; continue; }
+      bands.push({ year: y, fold }); fold = false; y--;
+    }
+    return [r.id, bands];
+  }),
+) as Record<Realm, { year: number; fold: boolean }[]>;
+/** a work's distance from its core, in bands: its year's band, less the part of the year still to run */
+const ageOf = (slug: string) => {
+  const w = workOf.get(slug)!;
+  const band = bandsOf[leafOf.get(slug)!.realm].findIndex((b) => b.year === w.year);
+  return band + (Date.UTC(w.year + 1, 0, 1) - w.placed.getTime()) / YEAR;
+};
+/** the rings drawn double, by index (ring i has radius R0 + S·i), where empty years were folded out */
+const foldsOf = Object.fromEntries(
+  REALMS.map((r) => [r.id, bandsOf[r.id].flatMap((b, k) => (b.fold ? [k] : []))]),
+) as Record<Realm, number[]>;
+const anyFold = Object.values(foldsOf).some((f) => f.length > 0);
 
 const districtOf = (l: Leaf) =>
   DISTRICTS.find((d) => d.realm === l.realm && (d.kinds?.includes(l.kind) || d.slugs?.includes(l.slug)))?.name;
@@ -68,10 +97,8 @@ const FIDS: FrameId[] = ['land', 'port'];
 const settled = Object.fromEntries(FIDS.map((id) => [id, settle(bodies, FRAMES[id])])) as Record<FrameId, ReturnType<typeof settle>>;
 const pos = Object.fromEntries(FIDS.map((id) => [id, settled[id].pos])) as Record<FrameId, Map<string, Pt>>;
 
-/** rings per realm: enough whole years to hold its oldest work */
-const ringsOf = Object.fromEntries(
-  REALMS.map((r) => [r.id, Math.max(1, Math.ceil(Math.max(...bodies.filter((b) => b.realm === r.id).map((b) => b.age))))]),
-) as Record<Realm, number>;
+/** rings per realm: one a band */
+const ringsOf = Object.fromEntries(REALMS.map((r) => [r.id, Math.max(1, bandsOf[r.id].length)])) as Record<Realm, number>;
 
 const frames = Object.fromEntries(
   FIDS.map((id) => {
@@ -80,9 +107,9 @@ const frames = Object.fromEntries(
     const q = Object.fromEntries(REALMS.map((r) => [r.id, quietBearing(f, r.id, ringsOf[r.id], all, id === 'port')]));
     const quiet = Object.fromEntries(REALMS.map((r) => [r.id, q[r.id].t])) as Record<Realm, number>;
     const yearsClear = Object.fromEntries(REALMS.map((r) => [r.id, q[r.id].clear])) as Record<Realm, boolean>;
-    return [id, { W: f.W, H: f.H, R0: f.R0, S: f.S, cores: f.cores, rings: ringsOf, quiet, yearsClear }];
+    return [id, { W: f.W, H: f.H, R0: f.R0, S: f.S, cores: f.cores, rings: ringsOf, folds: foldsOf, quiet, yearsClear }];
   }),
-) as Record<FrameId, { W: number; H: number; R0: number; S: number; cores: Record<Realm, Pt>; rings: Record<Realm, number>; quiet: Record<Realm, number>; yearsClear: Record<Realm, boolean> }>;
+) as Record<FrameId, { W: number; H: number; R0: number; S: number; cores: Record<Realm, Pt>; rings: Record<Realm, number>; folds: Record<Realm, number[]>; quiet: Record<Realm, number>; yearsClear: Record<Realm, boolean> }>;
 
 const pct = (v: number, of: number) => `${Math.round((v / of) * 10000) / 100}%`;
 const at = (id: FrameId, p: Pt) => `--${id[0]}x:${pct(p.x, FRAMES[id].W)};--${id[0]}y:${pct(p.y, FRAMES[id].H)}`;
@@ -102,7 +129,7 @@ const yearLabels = REALMS.flatMap((r) =>
     ) as Record<FrameId, Pt>;
     // where the years cannot run clear of the bodies on a chart, that chart leaves them out
     const off = FIDS.filter((id) => !frames[id].yearsClear[r.id]).join(' ');
-    return { realm: r.id, year: lastYear + 1 - k, style: style(p), off };
+    return { realm: r.id, year: bandsOf[r.id][i].year, style: style(p), off };
   }),
 );
 
@@ -139,8 +166,8 @@ const marks = await Promise.all(
   }),
 );
 
-const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
-const FACE: Record<Realm, string> = { art: 'mk-coin', code: 'mk-slip', models: 'mk-gem', writing: 'mk-page' };
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], games: ['game', 'games'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
+const FACE: Record<Realm, string> = { art: 'mk-coin', games: 'mk-hex', code: 'mk-slip', models: 'mk-gem', writing: 'mk-page' };
 const count = (r: Realm) => ordered.filter((l) => l.realm === r).length;
 const realms = REALMS.map((r) => {
   const n = count(r.id);
@@ -171,10 +198,7 @@ const client = {
 <section class="map" aria-labelledby="map-title" data-map>
   <a class="map-skip" href="#rooms">Skip the map</a>
   <div class="map-box">
-    <div class="cartouche">
-      <h2 class="ct-title" id="map-title">A Map of Experiments in Art, Code, Models &amp; Writing</h2>
-      <p class="ct-by">Michael Pavlukhin <span class="sep" aria-hidden="true">·</span><span class="meta">{firstYear}–{lastYear}</span></p>
-    </div>
+    <h2 class="sr-only" id="map-title">A map of the lab: Art, Games, Code, Models and Writing</h2>
 
     <div class="map-plot" data-plot>
       <canvas class="map-field" aria-hidden="true" data-field></canvas>
@@ -235,6 +259,7 @@ const client = {
         ))}
       </ul>
       <p class="lg-key"><span class="lg-bar" aria-hidden="true" data-year-bar></span>rings: one year</p>
+      {anyFold && <p class="lg-key"><svg class="lg-line lg-fold" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 9 Q20 -3 39 9" /><path d="M1 5 Q20 -7 39 5" /></svg>a double ring: empty years left out</p>}
       <p class="lg-key"><svg class="lg-line lg-dots" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 8 Q20 -4 39 8" /></svg>threads: works about each other</p>
       <p class="lg-key"><svg class="lg-line lg-dash" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 5 H39" /></svg>bridges: a work’s second realm</p>
     </aside>

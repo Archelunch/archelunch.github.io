@@ -1,8 +1,10 @@
 ---
 /**
- * The rooms under the map: the plain-reading way into the lab. Four rooms, two by two, each
- * in its own material, its newest works readable at rest, and one way in. Art is the night
- * gallery's ink wall with its newest pictures hung in true colour; Code is squared paper, its
+ * The rooms under the map: the plain-reading way into the lab. Five rooms, each in its own
+ * material, its newest works readable at rest, and one way in: Art and Games side by side,
+ * Models across the whole width, Code and Writing side by side. Art is the night gallery's ink
+ * wall with its newest pictures hung in true colour; Games is hex paper with its games' pictures
+ * and the rest listed; Code is squared paper, its
  * newest works as a parts list with the newest listing printed under its own entry; Writing is
  * laid paper with the newest essay's first sentence set large and attributed; Models is ruled
  * log paper with the newest model's measured saving set large, its price beside it. A dotted
@@ -21,9 +23,10 @@ import './home.css';
 const leaves = await getLeaves();
 const of = (r: Realm) => leaves.filter((l) => l.realm === r);
 const realm = (r: Realm) => REALMS.find((x) => x.id === r)!;
-/* two by two: Art and Models over Code and Writing, so the code and the essays about it sit side by side */
-const ORDER: Realm[] = ['art', 'models', 'code', 'writing'];
-const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
+/* in rows: Art and Games, then Models across, then Code and Writing, so the code and the essays about it sit side by side */
+const ORDER: Realm[] = ['art', 'games', 'models', 'code', 'writing'];
+const ROW: Record<Realm, number> = { art: 0, games: 0, models: 1, code: 2, writing: 2 };
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], games: ['game', 'games'], code: ['work', 'works'], models: ['model', 'models'], writing: ['essay', 'essays'] };
 const count = (r: Realm) => {
   const n = of(r).length;
   return `${n} ${n === 1 ? NOUN[r][0] : NOUN[r][1]}`;
@@ -31,6 +34,9 @@ const count = (r: Realm) => {
 
 /* Art: its newest pictures, hung; the first large, the next two as a pair */
 const hung = of('art').filter((l) => l.mode === 'picture' && l.meta).slice(0, 3);
+/* Games: those with a picture, hung as a pair; the rest listed */
+const gamePics = of('games').filter((l) => l.mode === 'picture' && l.meta).slice(0, 2);
+const gameItems = of('games').filter((l) => !gamePics.includes(l));
 /* Code: its three newest works, and the newest Python listing as the specimen */
 const codeItems = of('code').slice(0, 3);
 const specimen = of('code').find((l) => l.mode === 'listing' && l.lang === 'python');
@@ -49,11 +55,8 @@ const firstSentence = essay?.summary.split(/(?<=[.!?])\s+/)[0];
 
 /* threads: drawn only between neighbouring rooms, and only when both ends are on the wall */
 const onWall = new Map<string, Leaf>([...hung, ...codeItems, ...writingItems].map((l) => [l.slug, l]));
-/* side by side in one row of the two-by-two */
-const neighbours = (a: Realm, b: Realm) => {
-  const [i, j] = [ORDER.indexOf(a), ORDER.indexOf(b)];
-  return Math.floor(i / 2) === Math.floor(j / 2) && Math.abs(i - j) === 1;
-};
+/* side by side in one row */
+const neighbours = (a: Realm, b: Realm) => a !== b && ROW[a] === ROW[b];
 const threads = THREADS.filter((t) => onWall.has(t.a) && onWall.has(t.b) && neighbours(onWall.get(t.a)!.realm, onWall.get(t.b)!.realm));
 const endOf = new Map<string, { id: string; partner: Leaf }>();
 threads.forEach((t, k) => {
@@ -91,6 +94,20 @@ const hungWidths = [480, 800, 1280];
             </ul>
           )}
 
+          {r === 'games' && gamePics.length > 0 && (
+            <ul class="tp-wall tp-boxes" role="list">
+              {gamePics.map((l) => (
+                <li class="tp-print is-pair" style={`--r:${(l.meta!.width / l.meta!.height).toFixed(3)}`}>
+                  <Plate leaf={l} class="tp-plate" widths={[320, 480, 800]} sizes="(min-width: 1024px) 23vw, 50vw" />
+                  <span class="tp-label">
+                    <a class="tp-t" href={realmHref('games', l.slug)}>{l.title}</a>
+                    <span class="tp-m"><span class="tp-medium">{l.medium}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time></span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
           {r === 'writing' && firstSentence && (
             <figure class="tp-quote">
               <blockquote cite={essay.href}>
@@ -114,9 +131,9 @@ const hungWidths = [480, 800, 1280];
             </figure>
           )}
 
-          {r !== 'art' && (
+          {r !== 'art' && !(r === 'games' && gameItems.length === 0) && (
             <ul class="tp-items" role="list">
-              {(r === 'code' ? codeItems : r === 'models' ? modelItems : writingItems).map((l) => {
+              {(r === 'code' ? codeItems : r === 'models' ? modelItems : r === 'games' ? gameItems : writingItems).map((l) => {
                 const end = endOf.get(l.slug);
                 return (
                   <li class:list={['tp-item', `is-${r}`]} data-end={end?.id}>

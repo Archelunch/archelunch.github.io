@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
   const works = await getCatalogue();
   return rss({
     title: 'Pavlukhin Lab',
-    description: 'New work by Michael Pavlukhin: shaders, sketches, video and games; open-weight language models and open-source experiments around DSPy; essays.',
+    description: 'New work by Michael Pavlukhin: shaders, sketches and video; games; open-weight language models and open-source experiments around DSPy; essays.',
     site: context.site!,
     // the links already end in their own slash (/code/#slug); don't append one after the hash
     trailingSlash: false,

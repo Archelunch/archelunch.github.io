@@ -1,11 +1,12 @@
 ---
-/** The About footer of every Atlas page: who, Substack first, the channels, one imprint line. */
+/** The About footer of every Atlas page: who, Substack first, the channels, one copyright line. */
 import Px from './Px.astro';
 
 const channels = [
   { label: 'GitHub', note: 'Archelunch', href: 'https://github.com/Archelunch', me: true },
   { label: 'X', note: '@mike_pavlukhin', href: 'https://x.com/mike_pavlukhin', me: true },
   { label: 'LinkedIn', note: 'mpavlukhin', href: 'https://www.linkedin.com/in/mpavlukhin/', me: true },
+  { label: 'Buy me a coffee', note: 'mike_pavlukhin', href: 'https://buymeacoffee.com/mike_pavlukhin', me: true },
   { label: 'Email', note: 'michael@pavlukhinlab.com', href: 'mailto:michael@pavlukhinlab.com', me: false },
   { label: 'RSS', note: '/rss.xml', href: '/rss.xml', me: false },
 ];
@@ -37,5 +38,5 @@ const thisYear = new Date().getFullYear();
     ))}
   </ul>
 
-  <p class="imprint">Plates dithered in your browser by Atkinson’s method · built with Astro · © {thisYear} Michael Pavlukhin</p>
+  <p class="imprint">© {thisYear} Michael Pavlukhin</p>
 </footer>

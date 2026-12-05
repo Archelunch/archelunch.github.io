@@ -33,6 +33,8 @@ const log = defineCollection({
       pypi: z.string().optional(),
       /** for mirrored writing: where the original lives */
       original: z.string().url().optional(),
+      /** short facts printed on a game's box, as its own page states them: Platforms, Made with… */
+      facts: z.array(z.object({ k: z.string(), v: z.string() })).default([]),
       draft: z.boolean().default(false),
     }),
 });

@@ -1,14 +1,15 @@
 /**
- * The lab as four realms: Art, Code, Models and Writing. Every work belongs to one realm by its kind.
+ * The lab as five realms: Art, Games, Code, Models and Writing. Every work belongs to one realm by its kind.
  * A few works are also pulled toward a second realm, and a few pairs are tied by a thread.
  * Every bridge and thread below is stated in the works' own summaries; nothing is guessed.
  */
 import type { Kind } from '../../lib/catalogue';
 
-export type Realm = 'art' | 'code' | 'models' | 'writing';
+export type Realm = 'art' | 'games' | 'code' | 'models' | 'writing';
 
 export const REALMS: { id: Realm; name: string; blurb: string }[] = [
-  { id: 'art', name: 'Art', blurb: 'Shaders, sketches, video and games.' },
+  { id: 'art', name: 'Art', blurb: 'Shaders, sketches and video.' },
+  { id: 'games', name: 'Games', blurb: 'Things to play: a pixel-art puzzle-platformer, a narrative AI game in the browser, and a character generator for a tabletop RPG.' },
   { id: 'code', name: 'Code', blurb: 'Open-source experiments: Python packages and repositories, mostly around DSPy.' },
   { id: 'models', name: 'Models', blurb: 'Open-weight language models I work on at Egzakta AI Lab: the KVARK Sparkle fine-tunes, which reach their answers with fewer reasoning tokens.' },
   { id: 'writing', name: 'Writing', blurb: 'Essays and tutorials, first published on Substack.' },
@@ -18,7 +19,7 @@ export const REALM_OF: Record<Kind, Realm> = {
   shader: 'art',
   sketch: 'art',
   video: 'art',
-  game: 'art',
+  game: 'games',
   model: 'models',
   package: 'code',
   code: 'code',
@@ -30,7 +31,6 @@ export const DISTRICTS: { realm: Realm; name: string; kinds?: Kind[]; slugs?: st
   { realm: 'art', name: 'Shaders', kinds: ['shader'] },
   { realm: 'art', name: 'Sketches', kinds: ['sketch'] },
   { realm: 'art', name: 'Video', kinds: ['video'] },
-  { realm: 'art', name: 'Games', kinds: ['game'] },
   // every work whose summary or medium names DSPy
   { realm: 'code', name: 'DSPy', slugs: ['dspy-repl', 'dspy-toon', 'vibe-dspy', 'awesome-dspy-agents', 'creative-optimisation-tutorial', 'retro-refiner'] },
 ];

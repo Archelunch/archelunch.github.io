@@ -1,0 +1,78 @@
+---
+/**
+ * Atlas realm: GAMES is the GAMES CUPBOARD. Hex paper, the sheet a wargame or a tabletop map is
+ * drawn on, and each game laid out as its box: the front (its picture in true colour, in the
+ * plate mark, with the 1-bit entrance every plate has) beside the back (its name, what it is,
+ * a line about it, the small print as a ruled panel of facts, and the way to play). Games with a
+ * picture come first, newest first, and open large, alternating sides; a game with no picture
+ * keeps a small plate. Every fact is the entry's own (src/content/log); nothing invented.
+ */
+import Head from '../../site/shared/Head.astro';
+import Masthead from '../../site/shared/Masthead.astro';
+import RealmHead from '../../site/shared/RealmHead.astro';
+import Plate from '../../site/shared/Plate.astro';
+import About from '../../site/shared/About.astro';
+import Px from '../../site/shared/Px.astro';
+import { getLeaves } from '../../site/shared/leaves';
+import '../../site/shared/plate.css';
+import '../../site/realms/games.css';
+
+const mine = (await getLeaves()).filter((l) => l.realm === 'games');
+const pictured = (l: (typeof mine)[number]) => l.mode === 'picture';
+const games = [...mine.filter(pictured), ...mine.filter((l) => !pictured(l))];
+const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
+---
+<!doctype html>
+<html lang="en" class="realm-games">
+  <head>
+    <Head title="Games · Pavlukhin Lab" description="Games by Michael Pavlukhin: a pixel-art puzzle-platformer, a narrative AI game in the browser, and a character generator for a tabletop RPG." />
+  </head>
+  <body>
+    <Masthead current="games" />
+
+    <main id="main" tabindex="-1">
+      <RealmHead
+        realm="games"
+        count={games.length}
+        noun={['game', 'games']}
+        contents={games.map((l) => ({ label: l.title, href: `#${l.slug}`, note: l.date }))}
+      />
+
+      <div class="shelf">
+        {games.map((l, k) => (
+          <article class:list={['box', pictured(l) ? 'is-pic' : 'is-ph', k % 2 === 1 && 'mirror']} id={l.slug} aria-labelledby={`g-${l.slug}`}>
+            <div class="box-front" style={l.ratio ? `--r:${l.ratio.toFixed(3)}` : undefined}>
+              <Plate leaf={l} sizes={pictured(l) ? '(min-width: 1000px) 56vw, 100vw' : '(min-width: 1000px) 30vw, 100vw'} eager={k === 0} />
+            </div>
+            <div class="box-back">
+              <p class="leaf-meta"><span class="label">{l.kindOne}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time>{l.newest && <span class="label newest">newest</span>}</p>
+              <h2 class="box-name title" id={`g-${l.slug}`}>{l.title}</h2>
+              <p class="box-medium">{l.medium}</p>
+              <p class="box-sum">{l.summary}</p>
+              {l.facts.length > 0 && (
+                <dl class="small-print">
+                  {l.facts.map((f) => (
+                    <div class="sp"><dt class="label">{f.k}</dt><dd>{f.v}</dd></div>
+                  ))}
+                </dl>
+              )}
+              {l.links.length > 0 && (
+                <p class="box-ways">
+                  {l.links.map((x) => (
+                    <a class="way" href={x.href}><span>{x.label}</span><Px name="out" /><span class="meta way-host">{host(x.href)}</span></a>
+                  ))}
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </main>
+
+    <About />
+
+    <script>
+      import '../../site/shared/client.ts';
+    </script>
+  </body>
+</html>

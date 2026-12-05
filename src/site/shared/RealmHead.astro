@@ -1,5 +1,9 @@
 ---
-/** The head of a realm page: its name in display, its blurb and count, on a thick-and-thin rule. */
+/**
+ * The head of a realm page: its name in display, its blurb and count, on a thick-and-thin rule;
+ * beside them, where the page is wide, its contents as a book prints them, each line led by
+ * dots to its date or its count, each a link down the page.
+ */
 import { REALMS, type Realm } from './atlas';
 
 interface Props {
@@ -7,8 +11,9 @@ interface Props {
   count: number;
   /** singular and plural of what the realm holds */
   noun?: [string, string];
+  contents?: { label: string; href: string; note?: string; machine?: boolean }[];
 }
-const { realm, count, noun = ['work', 'works'] } = Astro.props;
+const { realm, count, noun = ['work', 'works'], contents = [] } = Astro.props;
 const r = REALMS.find((x) => x.id === realm)!;
 ---
 <header class:list={['realm-head', `rh-${realm}`]}>
@@ -17,4 +22,18 @@ const r = REALMS.find((x) => x.id === realm)!;
     <p class="lead rh-blurb">{r.blurb}</p>
     <p class="meta rh-count">{count} {count === 1 ? noun[0] : noun[1]}</p>
   </div>
+  {contents.length > 1 && (
+    <nav class="rh-toc" aria-label={`${r.name}: contents`}>
+      <p class="label rh-toc-h">Contents</p>
+      <ol class="rh-toc-l" role="list">
+        {contents.map((c) => (
+          <li>
+            <a class:list={[c.machine && 'is-machine']} href={c.href}>{c.label}</a>
+            <span class="rh-lead" aria-hidden="true"></span>
+            {c.note && <span class="meta">{c.note}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )}
 </header>
