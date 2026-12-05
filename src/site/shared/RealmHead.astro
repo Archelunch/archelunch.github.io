@@ -1,0 +1,20 @@
+---
+/** The head of a realm page: its name in display, its blurb and count, on a thick-and-thin rule. */
+import { REALMS, type Realm } from './atlas';
+
+interface Props {
+  realm: Realm;
+  count: number;
+  /** singular and plural of what the realm holds */
+  noun?: [string, string];
+}
+const { realm, count, noun = ['work', 'works'] } = Astro.props;
+const r = REALMS.find((x) => x.id === realm)!;
+---
+<header class:list={['realm-head', `rh-${realm}`]}>
+  <div class="rh-name">
+    <h1 class="display">{r.name}</h1>
+    <p class="lead rh-blurb">{r.blurb}</p>
+    <p class="meta rh-count">{count} {count === 1 ? noun[0] : noun[1]}</p>
+  </div>
+</header>

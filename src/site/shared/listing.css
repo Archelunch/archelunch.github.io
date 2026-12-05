@@ -1,0 +1,76 @@
+/*
+ * A listing set in type, printed in two colours (see highlight.ts for the parts of speech).
+ * The token inks are fixed, like the plate's: a listing is always ink on paper, even on the
+ * reversed Art wall. Every ink is at least 4.5:1 on the paper and on the Code page's squared
+ * paper where two rules cross (#dfd7ca, the darkest pixel it can sit on):
+ *   ink  #2f1f15  13.96 on paper · 11.04 on the crossing
+ *   kw   #a82e10   6.05 · 4.79   (the rubric, deepened for type this small; #bf3513 drops to 3.9)
+ *   str  #2d4a6e   8.00 · 6.33
+ *   com  #6b5444   6.23 · 4.93   (comments and line numbers)
+ */
+.lst {
+  --tk-ink: #2f1f15;
+  --tk-kw: #a82e10;
+  --tk-str: #2d4a6e;
+  --tk-com: #6b5444;
+  margin: 0;
+  color: var(--tk-ink);
+  font-family: var(--mono);
+  font-size: var(--code);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: left;
+  /* a long line wraps where code may (after . ( / , =, marked by <wbr> in highlight.ts) and
+     hangs two characters in from its own indent (--i, per line); a token too long for the
+     line at all may break anywhere, as a last resort */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  font-variant-ligatures: none;
+  counter-reset: ln;
+  --gutter: 0ch;
+}
+.lst code { font: inherit; }
+.lst .l {
+  display: block;
+  min-height: 1lh;
+  padding-left: calc(var(--gutter) + (var(--i, 0) + 2) * 1ch);
+  text-indent: calc(-1 * (var(--gutter) + (var(--i, 0) + 2) * 1ch));
+}
+.lst .tk-kw { color: var(--tk-kw); }
+.lst .tk-str { color: var(--tk-str); font-style: italic; }
+/* the commentary in the book face, matched to Plex's x-height (0.516), so the line keeps its size */
+.lst .tk-com {
+  color: var(--tk-com);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size-adjust: ex-height 0.516;
+}
+.lst .tk-fn { font-weight: 500; }
+/* a diagram never wraps, and its rules should nearly meet from line to line */
+.lst-text { line-height: 1.25; white-space: pre; overflow-wrap: normal; }
+.lst-text .l { padding-left: var(--gutter); text-indent: calc(-1 * var(--gutter)); }
+
+/* numbered: the line numbers in a muted margin, never copied with the code */
+.lst-num { --gutter: 4.5ch; }
+.lst-num .l { counter-increment: ln; }
+.lst-num .l::before {
+  content: counter(ln);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 2.5ch;
+  text-indent: 0;
+  text-align: right;
+  color: var(--tk-com);
+  font-style: normal;
+  font-weight: 400;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .lst-num { --gutter: 3.5ch; }
+  .lst-num .l::before { margin-right: 1.5ch; }
+}

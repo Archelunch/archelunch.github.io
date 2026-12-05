@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.impeccable/decision/
+.impeccable/review/
+.impeccable/proto/
+.impeccable/
+# design brief with private planning notes; kept local
+PRODUCT.md

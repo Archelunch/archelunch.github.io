@@ -1,0 +1,473 @@
+/*
+ * Plates and the viewer, shared by the realm pages (and free for the map to use).
+ * A plate is a print: always iron-gall ink on paper, whatever the ground of the page around it,
+ * so it uses --plate-ink and --plate-paper, which a realm never swaps.
+ */
+:root {
+  --plate-ink: #2f1f15;
+  --plate-paper: #f7f0e4;
+}
+
+/* ———————————————————— the plate ———————————————————— */
+
+.plate-mark {
+  border: 6px double var(--plate-ink);   /* two bit-wide lines, one bit apart: the plate mark */
+  padding: 10px;
+  background: var(--plate-paper);
+  color: var(--plate-ink);
+}
+.plate-box {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background-color: var(--plate-paper);
+  /* the hatching tile itself; with script, a formula or title plate is printed over it */
+  background-image: var(--hatch);
+  background-size: calc(var(--hw) * 2px) calc(var(--hh) * 2px);
+  image-rendering: pixelated;
+}
+.plate-box:has(.pic) { background-image: none; }
+.plate-box .pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* a chart or a table is shown whole, its white ground taken into the paper */
+.plate-box .pic.fit-contain { object-fit: contain; mix-blend-mode: multiply; }
+/*
+ * Colour is the rest. With script, a picture waits on bare paper until its print is ready to
+ * make the entrance (client.ts), so the colour never flashes before the print; if the script
+ * never comes, the picture shows anyway after 4s. Without script, or under reduced motion, it
+ * is simply there.
+ */
+.js .plate-box[data-pmode='picture']:not(.is-entered) .pic { animation: pic-late 0s 4s both; }
+@keyframes pic-late { from { visibility: hidden; } to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) {
+  .js .plate-box[data-pmode='picture']:not(.is-entered) .pic { animation: none; }
+}
+.plate-box canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  visibility: hidden;
+}
+.plate-box.has-bits canvas { visibility: visible; }
+
+/* the cartouche: a clean paper panel on the hatching */
+.cart {
+  position: relative;
+  z-index: 1;
+  max-width: 84%;
+  padding: var(--s3) var(--s4);
+  background: var(--plate-paper);
+  border: 6px double var(--plate-ink);
+  text-align: center;
+}
+.cart-big {
+  display: block;
+  font-size: var(--lead);
+  font-weight: var(--w-strong);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.cart.is-code .cart-big {
+  font-family: var(--mono);
+  font-size: var(--code);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* a listing: the program as printed (Listing.astro), its kind's hatching down the tractor margin */
+.listing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  background: var(--plate-paper);
+  text-align: left;
+  overflow: hidden;
+}
+.listing::before {
+  content: '';
+  border-right: 2px solid var(--plate-ink);
+  background-color: var(--plate-paper);
+  background-image: var(--hatch);
+  background-size: calc(var(--hw) * 2px) calc(var(--hh) * 2px);
+  image-rendering: pixelated;
+}
+.listing .code {
+  margin: var(--s3) var(--s4);
+  /* a cropped listing stops at a whole line, never through the middle of one */
+  height: round(down, 100% - 2 * var(--s3), 1lh);
+  overflow: hidden;
+}
+.cart.is-quote .cart-big {
+  font-size: var(--display);
+  font-style: italic;
+  font-weight: var(--w-text);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+
+/* a card's one button: its title, answering for the whole card */
+.card { position: relative; min-width: 0; }
+.card-b {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.card-b::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--s2));
+  z-index: 2;
+}
+.card-b:focus-visible { outline: none; }
+.card-b:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 0; }
+.card:hover .card-b, .card-b:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+/* links that live inside a card sit above its button */
+.card .over { position: relative; z-index: 3; }
+
+/* a quiet line to a work's other home, or to the work it is about; the arrow follows the last word */
+.xref {
+  display: inline-block;
+  padding-block: 0.6rem;
+  line-height: 1.4;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.xref:hover { text-decoration-thickness: 2px; }
+.xref .px { width: 16px; height: 14px; margin-left: var(--s2); vertical-align: -0.05em; transition: transform 0.25s var(--ease); }
+.xref:hover .px { transform: translateX(3px); }
+
+/* Print or Colour, for every plate: two halves of one switch */
+.mode {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+}
+.mode-b {
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  border: 0;
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+.mode-b + .mode-b { border-left: 2px solid var(--ink); }
+.mode-b:hover { text-decoration: underline; text-underline-offset: 0.22em; }
+.mode-b[aria-pressed='true'] { background: var(--ink); color: var(--paper); text-decoration: none; cursor: default; }
+.mode-b:focus-visible { outline-offset: 3px; }
+
+.leaf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.leaf-meta .newest { margin-left: var(--s4); }
+
+/* ———————————————————— the viewer ———————————————————— */
+
+html.viewing { overflow: hidden; }
+
+.viewer {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--s5));
+  margin: auto;
+  padding: 0;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* the page behind becomes a halftone screen of itself */
+.viewer::backdrop {
+  background-color: oklch(0.958 0.018 84 / 0.86);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+.v-in { position: relative; }
+.v-bar {
+  position: absolute;
+  top: var(--s3);
+  right: var(--s3);
+  z-index: 4;
+}
+.v-close {
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+.v-close:hover { background: var(--ink); color: var(--paper); }
+
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: var(--s7) 0 var(--s5);
+}
+.verso, .recto { position: relative; min-width: 0; }
+.verso { padding-inline: var(--s6) var(--s7); }
+.recto {
+  padding-inline: var(--s7) var(--s6);
+  display: flex;
+  flex-direction: column;
+}
+/* the fold, at the recto's edge: the one soft shadow in this world */
+.recto::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--s7));
+  bottom: calc(-1 * var(--s5));
+  left: 0;
+  width: 6rem;
+  margin-left: -3rem;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent,
+    oklch(0.255 0.03 52 / 0.035) 30%,
+    oklch(0.255 0.03 52 / 0.1) 47%,
+    var(--fold) 50%,
+    oklch(0.255 0.03 52 / 0.07) 53%,
+    oklch(0.255 0.03 52 / 0.02) 72%,
+    transparent);
+}
+.verso .plate-box {
+  aspect-ratio: var(--ar, 3 / 2);
+  max-height: calc(100dvh - 14rem);
+}
+/* a chart shown whole keeps its own shape, so it is as large as the leaf allows */
+.verso .plate-box.is-whole { max-height: none; }
+.verso[data-mode='picture'] .plate-box { cursor: pointer; }
+.verso[data-mode='listing'] .plate-box {
+  aspect-ratio: auto;
+  max-height: none;
+  display: block;
+}
+.verso[data-mode='listing'] .listing {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: calc(100dvh - 14rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.verso[data-mode='listing'] .listing::before { position: sticky; left: 0; z-index: 1; }
+.verso .cart { max-width: 78%; padding: var(--s4) var(--s5); }
+.verso .cart-big { font-size: var(--title); line-height: 1.08; }
+.verso .cart.is-code .cart-big { font-size: var(--lead); line-height: 1.4; }
+.v-from { margin-top: var(--s3); overflow-wrap: anywhere; }
+
+/* live: a facade under the plate; the embed, once asked for, takes the plate's place and shape */
+.v-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin-top: var(--s4);
+}
+.v-live .act { margin-top: 0; gap: var(--s3); text-decoration: none; }
+.v-run .px { width: 30px; height: 14px; }
+.v-run .px + span + .px { width: 16px; height: 16px; }
+.v-run[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.v-out { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.v-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--plate-ink);
+}
+.verso.is-live .plate-box { cursor: default; }
+.verso.is-live canvas[data-v='bits'] { visibility: hidden; }
+
+/* the veil a leaf dissolves through when it turns */
+.veil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* ———————————————————— the account ———————————————————— */
+
+.recto .leaf-meta { min-height: 1.75rem; }
+.leaf-title { margin-top: var(--s3); }
+.lead-it {
+  margin-top: var(--s4);
+  max-width: 27em;
+  font-size: var(--lead);
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.facts {
+  margin-top: var(--s5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+}
+.facts .src { line-height: 1.5; }
+
+.act {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--s5);
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+.act:hover { background: var(--ink); color: var(--paper); }
+
+/* the account sits above the foot; the foot keeps to the bottom of the leaf */
+.acct { display: flex; flex-direction: column; padding-bottom: var(--s6); }
+
+/* the foot of the leaf: back, where you are, forward */
+.foot {
+  margin-top: auto;
+  padding-top: var(--s2);
+  border-top: 2px solid var(--ink);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+  background: var(--paper);
+}
+.turn {
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: var(--w-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+.turn-prev { grid-column: 1; justify-self: start; }
+.turn-next { grid-column: 3; justify-self: end; }
+.turn:hover span { text-decoration: underline; text-underline-offset: 0.25em; }
+.turn .px { transition: transform 0.25s var(--ease); }
+.turn-prev:hover .px { transform: translateX(-4px); }
+.turn-next:hover .px { transform: translateX(4px); }
+.count { grid-row: 1; grid-column: 2; }
+/* Close, again, in the foot: on a phone it is where the thumb is */
+.turn-close { display: none; }
+
+/* a machine's name as a work's title: Plex, matched to Garamond's x-height */
+.leaf-title.is-machine {
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size-adjust: ex-height 0.4;
+  overflow-wrap: anywhere;
+}
+
+/* the big leaf, from 1024px: the plate takes two thirds */
+@media (min-width: 1024px) {
+  .spread { grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); }
+  .verso { padding-inline: var(--s6) var(--s6); }
+  .recto { padding-inline: var(--s6) var(--s6); }
+  .verso .plate-box { max-height: calc(100dvh - 10rem); }
+  .verso[data-mode='listing'] .listing { max-height: calc(100dvh - 10rem); }
+}
+
+
+@media (max-width: 860px) {
+
+  .viewer {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: 0;
+  }
+  .v-in { min-height: 100%; display: flex; flex-direction: column; }
+  .v-bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--s2) var(--pad);
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+  }
+  /* the plate, then the account taking the rest, so the foot sits at the bottom of the sheet */
+  .spread {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    padding: var(--s5) 0 0;
+  }
+  .recto::before { display: none; }
+  .verso, .recto { padding-inline: var(--pad); }
+  .verso .plate-box { max-height: none; }
+  .verso[data-mode='listing'] .listing { max-height: 60svh; }
+  .verso .cart-big { font-size: var(--lead); line-height: 1.2; }
+  .recto { padding-top: var(--s5); }
+  .leaf-title { margin-top: var(--s2); }
+  .lead-it { max-width: none; }
+  /* the link first, where the thumb is */
+  .facts { flex-direction: column-reverse; margin-top: var(--s4); }
+  .acct { padding-bottom: var(--s5); }
+  .foot {
+    position: sticky;
+    bottom: 0;
+    margin-inline: calc(-1 * var(--pad));
+    padding-top: 0;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .count {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    text-align: center;
+    padding: var(--s2) 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .turn {
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: center;
+    min-height: 4rem;
+  }
+  .turn-prev { grid-column: 1; border-right: 2px solid var(--ink); }
+  .turn-close { display: inline-flex; grid-column: 2; padding-inline: var(--s5); border-right: 2px solid var(--ink); }
+  .turn-next { grid-column: 3; }
+  .turn:active { background: var(--ink); color: var(--paper); }
+}
+

@@ -1,0 +1,49 @@
+---
+/**
+ * A work's plate in its plate mark: a picture (true colour at rest; client.ts gives it an
+ * Atkinson-print entrance the first time it is seen), a listing highlighted in type (Listing)
+ * with its kind's hatching down the margin, cropped at a whole line, or a formula or a title in
+ * a cartouche on the hatching.
+ */
+import { Image } from 'astro:assets';
+import Listing from './Listing.astro';
+import type { Leaf } from './leaves';
+
+interface Props {
+  leaf: Leaf;
+  /** the <img sizes> for a picture */
+  sizes?: string;
+  widths?: number[];
+  eager?: boolean;
+  class?: string;
+  /** a cartouche's text, when it should not be the title */
+  quote?: string;
+}
+const { leaf: l, sizes = '100vw', widths = [480, 800, 1280, 1600], eager = false, class: cls, quote } = Astro.props;
+const hyph = (t: string) => t.split(/(?<=-)/);
+---
+<div class:list={['plate-mark', `h-${l.kind}`, cls]} aria-hidden={l.mode === 'picture' ? undefined : 'true'}>
+  <div class:list={['plate-box', `pm-${l.mode}`]} data-plate data-slug={l.slug} data-kind={l.kind} data-pmode={l.mode} data-fit={l.fit}>
+    {l.mode === 'picture' && l.meta && (
+      <>
+        <Image class:list={['pic', l.fit === 'contain' && 'fit-contain']} src={l.meta} alt={l.alt} widths={widths} sizes={sizes} format="webp" quality={82} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+        <canvas aria-hidden="true"></canvas>
+      </>
+    )}
+    {l.mode === 'listing' && (
+      <div class:list={['listing', l.lang === 'text' && 'is-diagram']}><Listing slug={l.slug} class="code" /></div>
+    )}
+    {l.mode === 'formula' && (
+      <>
+        <canvas aria-hidden="true"></canvas>
+        <p class="cart is-code"><span class="cart-big">{l.code}</span></p>
+      </>
+    )}
+    {l.mode === 'cartouche' && (
+      <>
+        <canvas aria-hidden="true"></canvas>
+        <p class:list={['cart', quote && 'is-quote']}><span class="cart-big">{quote ?? hyph(l.title).map((s, k) => <>{k > 0 && <wbr />}{s}</>)}</span></p>
+      </>
+    )}
+  </div>
+</div>

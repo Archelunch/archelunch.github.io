@@ -1,0 +1,62 @@
+---
+/**
+ * The viewer: a modal spread for one work at a time (plate verso, account recto), turned with
+ * ← → or its foot within the works on the page. client.ts drives it from #atlas-data; the hash
+ * names the open work, so /code/#dspy-repl opens it on load.
+ * Every listing is highlighted here at build time, full size, in a <template> the viewer copies.
+ * A live work gets "Run it live" under its plate: its embed loads only on that click.
+ */
+import Px from './Px.astro';
+import Listing from './Listing.astro';
+import { getLeaves } from './leaves';
+
+const listed = (await getLeaves()).filter((l) => l.mode === 'listing');
+---
+<dialog class="viewer" id="viewer" aria-labelledby="v-title">
+  <div class="v-in">
+    <div class="v-bar">
+      <button class="v-close" type="button" data-close>Close</button>
+    </div>
+    <section class="spread" data-v="spread">
+      <div class="verso" data-v="verso">
+        <div class="plate-mark">
+          <div class="plate-box" data-v="box">
+            <img class="pic" data-v="img" alt="" hidden />
+            <canvas data-v="bits" aria-hidden="true"></canvas>
+            <div class="listing" data-v="listing" tabindex="0" role="region" aria-label="Listing" hidden></div>
+            <p class="cart" data-v="cart" hidden><span class="cart-big" data-v="cart-big"></span></p>
+          </div>
+        </div>
+        <p class="v-from meta" data-v="from" hidden></p>
+        <div class="v-live" data-v="live" hidden>
+          <button class="act v-run" type="button" data-v="run" aria-pressed="false"><Px name="live" /><span data-v="run-label">Run it live</span></button>
+          <a class="act v-run" data-v="run-away" target="_blank" rel="noopener" hidden><Px name="live" /><span>Run it live</span><Px name="out" /></a>
+          <a class="src meta v-out" data-v="run-out" target="_blank" rel="noopener" hidden><span data-v="run-out-text"></span><Px name="out" /></a>
+          <p class="meta v-host" data-v="host"></p>
+        </div>
+      </div>
+
+      <div class="recto">
+        <div class="acct">
+          <p class="leaf-meta"><span class="label" data-v="kind"></span><span class="sep" aria-hidden="true">·</span><time class="meta" data-v="date"></time><span class="label newest" data-v="new" hidden>newest</span></p>
+          <h2 class="title leaf-title" id="v-title" data-v="title" tabindex="-1"></h2>
+          <p class="lead-it" data-v="summary"></p>
+          <div class="facts">
+            <p class="medium" data-v="medium"></p>
+            <a class="src meta" data-v="src"><span data-v="src-text"></span><Px name="out" /></a>
+          </div>
+          <button class="act" type="button" data-v="colour">Show as a 1-bit print</button>
+        </div>
+        <nav class="foot" aria-label="Turn the leaves">
+          <button class="turn turn-prev" type="button" data-turn="-1"><Px name="prev" /><span>Previous</span></button>
+          <p class="count meta"><span class="sr-only">Leaf </span><span data-v="count"></span></p>
+          <button class="turn turn-close" type="button" data-close>Close</button>
+          <button class="turn turn-next" type="button" data-turn="1"><span>Next</span><Px name="next" /></button>
+        </nav>
+      </div>
+      <canvas class="veil" data-v="veil" aria-hidden="true"></canvas>
+    </section>
+    <p class="sr-only" aria-live="polite" data-announce></p>
+  </div>
+</dialog>
+{listed.map((l) => <template data-lst-for={l.slug}><Listing slug={l.slug} size="full" class="code" /></template>)}

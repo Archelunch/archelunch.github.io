@@ -1,0 +1,32 @@
+---
+/**
+ * A real listing from listings.ts, set in type and highlighted at build time in two-colour
+ * printing (highlight.ts, listing.css). A 'text' listing (diagram, formula) stays plain.
+ *   <Listing slug="dspy-repl" />                     card size: the listing as it fits a card
+ *   <Listing slug="dspy-repl" size="full" />         full size, numbered
+ *   <Listing slug="dspy-toon" maxLines={8} />        only the first 8 lines
+ * Card size is 15px (13px under 640px); full is the same, with line numbers by default.
+ * It renders one <pre class="lst">; the box around it (and any crop) is the caller's.
+ */
+import '@fontsource/ibm-plex-mono/400-italic.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import './listing.css';
+import { LISTINGS } from './listings';
+import { highlight, linesHtml } from './highlight';
+
+interface Props {
+  slug: string;
+  /** render only the first n lines */
+  maxLines?: number;
+  size?: 'card' | 'full';
+  /** line numbers in the margin; on by default at full size */
+  numbers?: boolean;
+  class?: string;
+}
+const { slug, maxLines, size = 'card', numbers = size === 'full', class: cls } = Astro.props;
+const entry = LISTINGS[slug];
+if (!entry) throw new Error(`Listing: listings.ts has no "${slug}"`);
+const lines = await highlight(entry.code, entry.lang);
+const html = linesHtml(maxLines ? lines.slice(0, maxLines) : lines);
+---
+<pre class:list={['lst', `lst-${size}`, numbers && 'lst-num', entry.lang === 'text' && 'lst-text', cls]} data-lang={entry.lang}><code set:html={html}></code></pre>

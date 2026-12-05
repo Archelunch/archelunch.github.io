@@ -1,0 +1,8 @@
+---
+/** A pixel mark from the Bitmap Folio set, drawn in currentColor at 2px per bit. Decorative. */
+import { icon, ICONS } from './bits';
+interface Props { name: keyof typeof ICONS; scale?: number; class?: string }
+const { name, scale = 2, class: cls } = Astro.props;
+const i = icon(name, scale);
+---
+<svg class:list={['px', cls]} width={i.w} height={i.h} viewBox={`0 0 ${i.vw} ${i.vh}`} shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d={i.d} /></svg>

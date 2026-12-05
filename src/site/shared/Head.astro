@@ -1,0 +1,83 @@
+---
+/**
+ * Everything inside <head> for an Atlas page: meta, the two families (the three faces a first
+ * screen needs are preloaded), the shared world (base.css), the js class, the remembered print
+ * view (colour is the default), the hatchings, and the tiles of the 1-bit dissolve between pages.
+ * Usage: <head><Head title="…" description="…" /></head>
+ */
+import '@fontsource-variable/eb-garamond/wght.css';
+import '@fontsource-variable/eb-garamond/wght-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import ebgRoman from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url';
+import ebgItalic from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-italic.woff2?url';
+import plex400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import './base.css';
+import { hatchCss } from './bits';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+/* the analytics tag the old site carried, kept on the owner's say; production builds only */
+const GA_ID = import.meta.env.PROD ? 'G-8KCB7757ZP' : '';
+
+/*
+ * The dissolve between pages: nine 8×8 ordered-dither tiles, from no bits to every bit, each
+ * bit 2px. They mask the incoming page, so it resolves over the outgoing one bit by bit.
+ */
+const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+const tile = (level: number) => {
+  let d = '';
+  for (let i = 0; i < 64; i++) if (BAYER[i] < level) d += `M${i % 8} ${(i / 8) | 0}h1v1h-1z`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'><path d='${d || 'M0 0'}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+const LEVELS = [0, 8, 16, 24, 32, 40, 48, 56, 64];
+const frames = LEVELS.map((lv, k) => {
+  const at = Math.round((k / (LEVELS.length - 1)) * 1000) / 10;
+  return `${at}%{-webkit-mask-image:${tile(lv)};mask-image:${tile(lv)}}`;
+});
+const bitsCss = `@keyframes atlas-bits{${frames.join('')}}`;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content="#f7f0e4" />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Pavlukhin Lab" />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:creator" content="@mike_pavlukhin" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
+<link rel="alternate" type="application/rss+xml" title="Pavlukhin Lab" href="/rss.xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="preload" href={ebgRoman} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={ebgItalic} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={plex400} as="font" type="font/woff2" crossorigin />
+<script is:inline>
+  document.documentElement.classList.add('js');
+  try { if (localStorage.getItem('atlas-plates') === 'print') document.documentElement.classList.add('in-print'); } catch (e) {}
+</script>
+<style is:inline set:html={hatchCss()}></style>
+<style is:inline set:html={bitsCss}></style>
+{GA_ID && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
+    <script is:inline define:vars={{ GA_ID }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', GA_ID);
+    </script>
+  </>
+)}

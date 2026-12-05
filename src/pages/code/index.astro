@@ -1,0 +1,127 @@
+---
+/**
+ * Atlas realm: CODE is LISTINGS and SPECIMENS, the technical hand. A parts catalogue on squared
+ * paper: each work is a specimen in a ruled cell, in order: its name in the machine's type and
+ * its kind; its real README listing as the plate (highlighted at build time in two-colour
+ * printing, whole lines only); what it is; for a package, the one install line; and one line of
+ * facts in Plex: version, stars, date and the source, as read at build time (a fact that
+ * cannot be read is left out). A key to the printing heads the sheet.
+ * Cells in a row share their rule lines (subgrid). The viewer holds each full listing, numbered.
+ */
+import Head from '../../site/shared/Head.astro';
+import Masthead from '../../site/shared/Masthead.astro';
+import RealmHead from '../../site/shared/RealmHead.astro';
+import Plate from '../../site/shared/Plate.astro';
+import Viewer from '../../site/shared/Viewer.astro';
+import About from '../../site/shared/About.astro';
+import Px from '../../site/shared/Px.astro';
+import { getLeaves, districtsOf, clientLeaf, type Leaf } from '../../site/shared/leaves';
+import { pypiVersion, githubStars } from '../../lib/meta';
+import { breakable } from '../../lib/catalogue';
+import '../../site/shared/plate.css';
+import '../../site/realms/code.css';
+
+const leaves = await getLeaves();
+const districts = districtsOf('code', leaves, 'Other experiments');
+const count = districts.reduce((n, d) => n + d.items.length, 0);
+
+/** facts read from the source at build time; a fact that cannot be read is left out */
+const facts = new Map(
+  await Promise.all(
+    districts.flatMap((d) => d.items).map(async (l) => {
+      const [version, stars] = await Promise.all([pypiVersion(l.pypi), githubStars(l.repo)]);
+      return [l.slug, { version, stars }] as const;
+    }),
+  ),
+);
+
+/** the name a machine knows it by: the package, else the repository, else the slug */
+const nameOf = (l: Leaf) => l.pypi ?? l.repo?.split('/')[1] ?? l.slug;
+
+let at = 0;
+const sheet = districts.map((d) => ({
+  ...d,
+  // a district of two sets each specimen across the whole sheet, so wide listings show whole
+  wide: d.items.length <= 2,
+  items: d.items.map((l) => ({ l, i: at++, f: facts.get(l.slug)! })),
+}));
+const order = sheet.flatMap((d) => d.items.map((x) => clientLeaf(x.l)));
+const id = (s: string) => s.toLowerCase().replace(/\W+/g, '-');
+/** an essay named as it is cited: its title up to the first colon or full stop */
+const short = (t: string) => t.split(/[:.](?:\s|$)/)[0];
+---
+<!doctype html>
+<html lang="en" class="realm-code">
+  <head>
+    <Head title="Code · Pavlukhin Lab" description="Open-source experiments by Michael Pavlukhin, mostly around DSPy: Python packages and repositories, with their real listings." />
+  </head>
+  <body>
+    <Masthead current="code" />
+
+    <main id="main" tabindex="-1">
+      <RealmHead realm="code" count={count} />
+
+      <p class="key">
+        <span class="key-k">Key to the listings:</span>{' '}
+        <span class="key-i"><code class="lst"><span class="tk-kw">def</span></code> keywords and numbers</span>{' '}<span class="sep" aria-hidden="true">·</span>{' '}
+        <span class="key-i"><code class="lst"><span class="tk-str">"text"</span></code> strings</span>{' '}<span class="sep" aria-hidden="true">·</span>{' '}
+        <span class="key-i"><code class="lst"><span class="tk-fn">run</span>()</code> names</span>{' '}<span class="sep" aria-hidden="true">·</span>{' '}
+        <span class="key-i"><code class="lst"><span class="tk-com"># a note</span></code> comments</span>
+      </p>
+
+      {sheet.map((d) => (
+        <section class="district" aria-labelledby={`d-${id(d.name)}`}>
+          <h2 class="dist-head" id={`d-${id(d.name)}`}><span class="title">{d.name}</span><span class="meta">{d.items.length} {d.items.length === 1 ? 'work' : 'works'}</span></h2>
+          <div class:list={['specimens', d.wide && 'is-wide']}>
+            {d.items.map(({ l, i, f }) => (
+              <article class:list={['specimen', `pm-${l.mode}`]} id={l.slug} aria-labelledby={`n-${l.slug}`}>
+                <header class="spec-head">
+                  <h3 class="spec-name" id={`n-${l.slug}`}>
+                    <button class="name-b needs-js" type="button" data-open={i}>{nameOf(l)}</button>
+                    <span class="no-js">{nameOf(l)}</span>
+                  </h3>
+                  <p class="label spec-kind">{l.kindOne}</p>
+                </header>
+                <div class="spec-plate" data-open-plate={i}>
+                  <Plate leaf={l} sizes={d.wide ? '100vw' : '(min-width: 900px) 48vw, 100vw'} widths={[480, 800, 1280]} />
+                </div>
+                <div class="spec-body">
+                  <p class="spec-sum">{l.title !== nameOf(l) && <strong class="spec-title">{l.title}. </strong>}{l.summary}</p>
+                  {l.install && (
+                    <p class="spec-install">
+                      <code class="meta">{l.install}</code>
+                      <button class="copy needs-js" type="button" data-copy={l.install}>Copy</button>
+                      <span class="sr-only" role="status" data-copied></span>
+                    </p>
+                  )}
+                  <p class="spec-line meta">
+                    {f.version && <><span>v{f.version}</span><span class="sep" aria-hidden="true">·</span></>}
+                    {!!f.stars && <><span class="stars"><Px name="star" /><span class="sr-only">GitHub stars: </span>{f.stars}</span><span class="sep" aria-hidden="true">·</span></>}
+                    <time datetime={l.iso}>{l.date}</time>
+                    {l.newest && <span class="label newest">newest</span>}
+                    {l.href && <><span class="sep" aria-hidden="true">·</span><a class="src" href={l.href}><span>{breakable(l.srcText).map((s, k) => <>{k > 0 && <wbr />}<span class="seg">{s}</span></>)}</span><Px name="out" /></a></>}
+                  </p>
+                  {l.threads.some((t) => t.realm === 'writing') && (
+                    <ul class="xrefs">
+                      {l.threads.filter((t) => t.realm === 'writing').map((t) => (
+                        <li><a class="xref" href={t.href}><span class="xref-k">Written up in:</span> {short(t.title)}<Px name="next" /></a></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
+
+    <About />
+    <Viewer />
+
+    <script type="application/json" id="atlas-data" set:html={JSON.stringify({ leaves: order })}></script>
+    <script>
+      import '../../site/shared/client.ts';
+    </script>
+  </body>
+</html>

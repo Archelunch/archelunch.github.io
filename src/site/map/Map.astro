@@ -1,0 +1,267 @@
+---
+/**
+ * A Map of the Lab: the home page's first screen, an engraved 1-bit chart. Art, Code and
+ * Writing are wells whose mass is their count of works; the field between them is cut in the
+ * browser as equipotential contours (map.ts, field.ts). Every work is a body set by layout.ts
+ * at build time: its age is its distance from the core (one dotted ring per year), its district
+ * its bearing. Each realm's name carries its count and a door, the way in.
+ *
+ * What is HTML here, and so works without script: the doors, every marker (a real link, realm
+ * by realm, newest first) with its title, the year labels, the cartouche, the legend and the
+ * list of all works. What script adds: the engraved field with its threads and bridges, the
+ * markers printed in 1-bit (colour under the pointer or focus), titles placed clear of each
+ * other, the caption, and the pointer as a small test mass the contours lean toward.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { getCatalogue, formatDate } from '../../lib/catalogue';
+import { getLeaves, realmHref, type Leaf } from '../shared/leaves';
+import { REALMS, DISTRICTS, BRIDGES, THREADS, type Realm } from '../shared/atlas';
+import Px from '../shared/Px.astro';
+import { FRAMES, settle, quietBearing, bandRadius, type BodyIn, type FrameId, type Pt } from './layout';
+import './map.css';
+
+const works = await getCatalogue();
+const leaves = await getLeaves();
+const workOf = new Map(works.map((w) => [w.slug, w]));
+const leafOf = new Map(leaves.map((l) => [l.slug, l]));
+
+const years = works.map((w) => w.year);
+const firstYear = Math.min(...years);
+const lastYear = Math.max(...years);
+/** the outer edge of "now": the end of the newest year */
+const END = Date.UTC(lastYear + 1, 0, 1);
+const YEAR = 365.2425 * 864e5;
+const ageOf = (slug: string) => (END - workOf.get(slug)!.placed.getTime()) / YEAR;
+
+const districtOf = (l: Leaf) =>
+  DISTRICTS.find((d) => d.realm === l.realm && (d.kinds?.includes(l.kind) || d.slugs?.includes(l.slug)))?.name;
+const bridgeOf = (slug: string) => BRIDGES.find((b) => b.slug === slug);
+const realmNameOf = (r: Realm) => REALMS.find((x) => x.id === r)!.name;
+
+/** a title short enough to stand on the map: up to its colon or first full stop */
+const shortTitle = (t: string) => {
+  if (t.length <= 30) return t;
+  const cut = t.search(/[:.]\s/);
+  return cut > 0 ? t.slice(0, cut) : t;
+};
+
+/** realm by realm, newest first: the order of the markers in the document */
+const ordered: Leaf[] = REALMS.flatMap((r) => leaves.filter((l) => l.realm === r.id));
+/** on a phone only the newest two of each realm carry their titles; the rooms below carry the rest */
+const rankOf = new Map(ordered.map((l) => [l.slug, ordered.filter((o) => o.realm === l.realm).indexOf(l)]));
+
+const bodies: BodyIn[] = ordered.map((l) => {
+  const b = bridgeOf(l.slug);
+  return {
+    slug: l.slug,
+    realm: l.realm,
+    district: districtOf(l),
+    age: ageOf(l.slug),
+    bridge: b ? { toward: b.toward, pull: b.pull } : undefined,
+    partnerRealms: l.threads.map((t) => t.realm).filter((r) => r !== l.realm),
+    chars: shortTitle(l.title).length,
+  };
+});
+
+const FIDS: FrameId[] = ['land', 'port'];
+const settled = Object.fromEntries(FIDS.map((id) => [id, settle(bodies, FRAMES[id])])) as Record<FrameId, ReturnType<typeof settle>>;
+const pos = Object.fromEntries(FIDS.map((id) => [id, settled[id].pos])) as Record<FrameId, Map<string, Pt>>;
+
+/** rings per realm: enough whole years to hold its oldest work */
+const ringsOf = Object.fromEntries(
+  REALMS.map((r) => [r.id, Math.max(1, Math.ceil(Math.max(...bodies.filter((b) => b.realm === r.id).map((b) => b.age))))]),
+) as Record<Realm, number>;
+
+const frames = Object.fromEntries(
+  FIDS.map((id) => {
+    const f = FRAMES[id];
+    const all = [...pos[id].values()];
+    const q = Object.fromEntries(REALMS.map((r) => [r.id, quietBearing(f, r.id, ringsOf[r.id], all, id === 'port')]));
+    const quiet = Object.fromEntries(REALMS.map((r) => [r.id, q[r.id].t])) as Record<Realm, number>;
+    const yearsClear = Object.fromEntries(REALMS.map((r) => [r.id, q[r.id].clear])) as Record<Realm, boolean>;
+    return [id, { W: f.W, H: f.H, R0: f.R0, S: f.S, cores: f.cores, rings: ringsOf, quiet, yearsClear }];
+  }),
+) as Record<FrameId, { W: number; H: number; R0: number; S: number; cores: Record<Realm, Pt>; rings: Record<Realm, number>; quiet: Record<Realm, number>; yearsClear: Record<Realm, boolean> }>;
+
+const pct = (v: number, of: number) => `${Math.round((v / of) * 10000) / 100}%`;
+const at = (id: FrameId, p: Pt) => `--${id[0]}x:${pct(p.x, FRAMES[id].W)};--${id[0]}y:${pct(p.y, FRAMES[id].H)}`;
+const style = (byFrame: Record<FrameId, Pt>) => FIDS.map((id) => at(id, byFrame[id])).join(';');
+
+/** year labels, one per band, run outward from each core along its quietest bearing */
+const yearLabels = REALMS.flatMap((r) =>
+  Array.from({ length: ringsOf[r.id] }, (_, i) => {
+    const k = i + 1;
+    const p = Object.fromEntries(
+      FIDS.map((id) => {
+        const f = FRAMES[id];
+        const t = frames[id].quiet[r.id];
+        const rr = bandRadius(f, k);
+        return [id, { x: f.cores[r.id].x + rr * Math.cos(t), y: f.cores[r.id].y + rr * Math.sin(t) }];
+      }),
+    ) as Record<FrameId, Pt>;
+    // where the years cannot run clear of the bodies on a chart, that chart leaves them out
+    const off = FIDS.filter((id) => !frames[id].yearsClear[r.id]).join(' ');
+    return { realm: r.id, year: lastYear + 1 - k, style: style(p), off };
+  }),
+);
+
+/** thumbnails at about twice the size a marker is drawn */
+const thumb = async (meta: ImageMetadata) => {
+  const short = 160;
+  const ratio = meta.width / meta.height;
+  const width = Math.min(meta.width, Math.ceil(ratio >= 1 ? short * ratio : short));
+  return (await getImage({ src: meta, width, format: 'webp', quality: 80 })).src;
+};
+
+const marks = await Promise.all(
+  ordered.map(async (l) => {
+    const w = workOf.get(l.slug)!;
+    const b = bridgeOf(l.slug);
+    const p = Object.fromEntries(FIDS.map((id) => [id, pos[id].get(l.slug)!])) as Record<FrameId, Pt>;
+    return {
+      l,
+      href: realmHref(l.realm, l.slug),
+      aria: `${l.title}, ${l.kindOne}, ${formatDate(w.entry)}`,
+      short: shortTitle(l.title),
+      thumb: l.mode === 'picture' && l.meta ? await thumb(l.meta) : undefined,
+      style: style(p),
+      side: settled.land.side.get(l.slug),
+      port: rankOf.get(l.slug)! < 2,
+      rank: rankOf.get(l.slug)!,
+      p,
+      bridge: b ? { name: realmNameOf(b.toward), why: b.why, toward: b.toward } : undefined,
+      threads: THREADS.filter((t) => t.a === l.slug || t.b === l.slug).map((t) => {
+        const other = t.a === l.slug ? t.b : t.a;
+        return { slug: other, title: leafOf.get(other)!.title, why: t.why };
+      }),
+    };
+  }),
+);
+
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], writing: ['essay', 'essays'] };
+const count = (r: Realm) => ordered.filter((l) => l.realm === r).length;
+const realms = REALMS.map((r) => {
+  const n = count(r.id);
+  return { ...r, n, noun: n === 1 ? NOUN[r.id][0] : NOUN[r.id][1], href: realmHref(r.id) };
+});
+const signStyle = (r: Realm) => style(Object.fromEntries(FIDS.map((id) => [id, FRAMES[id].signs[r]])) as Record<FrameId, Pt>);
+
+/** everything the engraver needs, in chart units */
+const client = {
+  frames,
+  mass: Object.fromEntries(realms.map((r) => [r.id, r.n])),
+  works: marks.map((m) => ({
+    slug: m.l.slug,
+    realm: m.l.realm,
+    title: m.l.title,
+    kindOne: m.l.kindOne,
+    date: m.l.date,
+    iso: m.l.iso,
+    summary: m.l.summary,
+    bridge: m.bridge,
+    threads: m.threads,
+    land: m.p.land,
+    port: m.p.port,
+  })),
+  threads: THREADS.map((t) => ({ a: t.a, b: t.b })),
+};
+---
+<section class="map" aria-labelledby="map-title" data-map>
+  <a class="map-skip" href="#rooms">Skip the map</a>
+  <div class="map-box">
+    <div class="cartouche">
+      <h2 class="ct-title" id="map-title">A Map of Experiments in Art, Code &amp; Writing</h2>
+      <p class="ct-by">Michael Pavlukhin <span class="sep" aria-hidden="true">·</span><span class="meta">{firstYear}–{lastYear}</span></p>
+    </div>
+
+    <div class="map-plot" data-plot>
+      <canvas class="map-field" aria-hidden="true" data-field></canvas>
+
+      <div class="map-frame" data-frame>
+        <ul class="signs" role="list">
+          {realms.map((r) => (
+            <li class:list={['sign', `sign-${r.id}`]} style={signStyle(r.id)} data-sign={r.id}>
+              <p class="sign-name">{r.name}</p>
+              <p class="sign-n meta">{r.n} {r.noun}</p>
+              <a class="door" href={r.href}>Enter {r.name}<Px name="next" /></a>
+            </li>
+          ))}
+        </ul>
+
+        {yearLabels.map((y) => (
+          <span class="year-l" style={y.style} data-realm={y.realm} data-off={y.off || undefined} aria-hidden="true">{y.year}</span>
+        ))}
+
+        {realms.map((r) => (
+          <ul class="bodies" aria-label={`${r.name}, ${r.n} ${r.noun}, newest first`}>
+            {marks.filter((m) => m.l.realm === r.id).map((m) => (
+              <li>
+                <a
+                  class:list={['mk', `mk-${m.l.realm}`, `h-${m.l.kind}`, m.port && 'on-port', m.rank === 1 && 'is-second']}
+                  href={m.href}
+                  style={m.style}
+                  data-slug={m.l.slug}
+                  data-side={m.side}
+                  aria-label={m.aria}
+                >
+                  <span class:list={['mk-face', m.l.realm === 'art' ? 'mk-coin' : m.l.realm === 'code' ? 'mk-slip' : 'mk-page']} aria-hidden="true">
+                    <span class="mk-pic" data-dither data-slug={m.l.slug} data-kind={m.l.kind} data-fit={m.l.realm === 'art' ? 'cover' : m.l.fit}>
+                      {m.thumb && <img src={m.thumb} alt="" decoding="async" loading="eager" fetchpriority="low" draggable="false" />}
+                      <canvas></canvas>
+                    </span>
+                  </span>
+                  <span class:list={['mk-label', m.l.machine && 'is-machine']} aria-hidden="true">{m.short}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+
+      <div class="map-cap" aria-hidden="true" hidden data-cap>
+        <p class="cap-kind"><span data-cap-kind></span><span class="sep">·</span><time class="meta" data-cap-date></time></p>
+        <p class="cap-title" data-cap-title></p>
+        <p class="cap-sum" data-cap-sum></p>
+        <div class="cap-notes" data-cap-notes></div>
+      </div>
+    </div>
+
+    <aside class="legend" aria-label="Legend">
+      <ul class="lg-marks" role="list">
+        {realms.map((r) => (
+          <li><span class:list={['lg-sym', `lg-${r.id}`]} aria-hidden="true"></span>{r.name}</li>
+        ))}
+      </ul>
+      <p class="lg-key"><span class="lg-bar" aria-hidden="true" data-year-bar></span>rings: one year</p>
+      <p class="lg-key"><svg class="lg-line lg-dots" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 8 Q20 -4 39 8" /></svg>threads: works about each other</p>
+      <p class="lg-key"><svg class="lg-line lg-dash" viewBox="0 0 40 10" aria-hidden="true" focusable="false"><path d="M1 5 H39" /></svg>bridges: a work’s second realm</p>
+    </aside>
+  </div>
+
+  <details class="index">
+    <summary><span class="ix-sum">List all <span class="meta">{ordered.length}</span> works</span></summary>
+    <div class="ix-cols">
+      {realms.map((r) => (
+        <section class="ix-realm" aria-labelledby={`ix-${r.id}`}>
+          <h3 class="ix-h" id={`ix-${r.id}`}>{r.name} <span class="meta">{r.n}</span></h3>
+          <ol class="ix-list">
+            {marks.filter((m) => m.l.realm === r.id).map((m) => (
+              <li>
+                <a class:list={[m.l.machine && 'is-machine']} href={m.href}>{m.l.title}</a>
+                <span class="ix-meta"><span class="label">{m.l.kindOne}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={m.l.iso}>{m.l.date}</time></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </details>
+
+  <script type="application/json" id="map-data" set:html={JSON.stringify(client)}></script>
+</section>
+
+<script>
+  import { mountMap } from './map';
+  mountMap();
+</script>

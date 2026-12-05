@@ -1,0 +1,59 @@
+---
+/** Not found: off the map. Points back to the three realms. */
+import Head from '../site/shared/Head.astro';
+import Masthead from '../site/shared/Masthead.astro';
+import Px from '../site/shared/Px.astro';
+import { REALMS } from '../site/shared/atlas';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title="Not on the map · Pavlukhin Lab" description="This address is not on the map of Pavlukhin Lab." />
+  </head>
+  <body>
+    <Masthead current="none" />
+    <main id="main" tabindex="-1" class="lost">
+      <p class="display lost-code">404</p>
+      <h1 class="title">This page is not on the map.</h1>
+      <p class="lead lost-note">The address may have changed when the site was rebuilt. Every work lives in one of three realms.</p>
+      <ul class="lost-doors" role="list">
+        {REALMS.map((r) => (
+          <li><a class="lost-door" href={`/${r.id}/`}>{r.name}<Px name="next" /></a></li>
+        ))}
+        <li><a class="lost-door" href="/">The map<Px name="next" /></a></li>
+      </ul>
+    </main>
+  </body>
+</html>
+
+<style>
+  .lost {
+    width: min(100% - 2 * var(--pad), var(--wide));
+    margin: var(--s8) auto var(--s9);
+    display: grid;
+    gap: var(--s5);
+    justify-items: start;
+  }
+  .lost-code { line-height: 0.9; }
+  .lost-note { max-width: 27em; text-wrap: pretty; }
+  .lost-doors {
+    list-style: none;
+    margin: var(--s4) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+  .lost-door {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 3rem;
+    padding: 0 var(--s4);
+    border: 2px solid var(--ink);
+    font-weight: var(--w-strong);
+    text-decoration: none;
+  }
+  .lost-door:hover { background: var(--ink); color: var(--paper); }
+  .lost-door :global(.px) { width: 12px; height: 12px; }
+</style>

@@ -1,0 +1,139 @@
+/*
+ * ART: the night gallery. The realm is printed in reverse (paper type on an ink wall) and the
+ * works hang on it in colour, each in the paper mount of its plate mark. The rubric is lifted so
+ * it still reads on the wall (5:1), and the Garamond weights rise a little (base.css), as light
+ * type on dark reads thinner. A district opens with its newest real picture hung large beside
+ * its wall label; the rest hang in pairs, a larger and a smaller, alternating, the smaller on
+ * the eye line of the larger, so the wall has a rhythm rather than a grid. Placeholders (works
+ * with no picture) never hang large.
+ */
+html.realm-art {
+  --ink: #f7f0e4;
+  --paper: #2f1f15;
+  --rubric: #f0704a;
+  --chain: oklch(0.958 0.018 84 / 0.04);
+  --fold: oklch(0 0 0 / 0.4);
+}
+/* the screen behind the viewer, in reverse */
+.realm-art .viewer::backdrop {
+  background-color: oklch(0.2 0.025 52 / 0.9);
+  background-image: none;
+}
+.realm-art .viewer { border-color: var(--ink); }
+
+/* ———————————————————— the districts ———————————————————— */
+
+.district {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s8) auto 0;
+}
+.dist-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  padding-bottom: var(--s3);
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: var(--s6);
+}
+.dist-head .meta { margin-left: auto; }
+
+.gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s8) var(--s6);
+}
+
+/* ———————————————————— a print and its wall label ———————————————————— */
+
+.piece .plate-box { aspect-ratio: 3 / 2; }
+
+/* the label: a short rule, the title, medium and date, then a line about the work */
+.label-card {
+  max-width: 40rem;
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  background: linear-gradient(var(--ink), var(--ink)) left top / var(--s6) 2px no-repeat;
+}
+.piece-title {
+  font-size: var(--lead);
+  font-weight: var(--w-strong);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.piece-title.title { font-size: var(--title); line-height: 1.08; }
+.tomb {
+  margin-top: var(--s2);
+  line-height: 1.55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.tomb-m { font-style: italic; }
+.piece-sum { margin-top: var(--s3); max-width: 27em; line-height: 1.55; text-wrap: pretty; }
+
+/* running live: a button on the wall that opens the work in the viewer and starts it */
+.live-line {
+  margin-top: var(--s4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+.run {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--w-strong);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+.run:hover { background: var(--ink); color: var(--paper); }
+.run .px { width: 30px; height: 14px; }
+.run .px + span + .px { width: 16px; height: 16px; }
+
+/* ———————————————————— the hang ———————————————————— */
+
+@media (min-width: 640px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .piece.hung { grid-column: 1 / -1; }
+}
+
+/* pairs: one larger, one smaller, alternating; the smaller hangs on the larger's eye line */
+@media (min-width: 900px) {
+  .gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s7); }
+  .piece.big { grid-column: span 7; }
+  .piece.small { grid-column: span 5; align-self: center; }
+  /* two placeholders hang small, side by side, set in from the edges */
+  .piece.small.ph-first { grid-column: 2 / span 5; align-self: start; }
+  .piece.small.ph-first + .piece.small { align-self: start; }
+}
+
+/* wide walls: the hung print takes two thirds, its label stands beside it at the foot */
+@media (min-width: 1100px) {
+  .piece.hung {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: var(--s7);
+    align-items: end;
+  }
+  .piece.hung .label-card { margin-top: 0; padding-bottom: var(--s2); }
+  .piece.hung.mirror { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .piece.hung.mirror .plate-mark { grid-column: 2; grid-row: 1; }
+  .piece.hung.mirror .label-card { grid-column: 1; grid-row: 1; text-align: right; justify-self: end; background-position: right top; }
+  .piece.hung.mirror .tomb, .piece.hung.mirror .live-line { justify-content: flex-end; }
+  .piece.hung.mirror .card-b { text-align: right; }
+}
+
+@media (max-width: 639px) {
+  .district { margin-top: var(--s7); }
+  .gallery { row-gap: var(--s7); }
+  .dist-head { margin-bottom: var(--s5); }
+  /* on a phone the hang still has a rhythm: the smaller of a pair hangs inset, to the right */
+  .piece.small { width: 84%; justify-self: end; }
+}

@@ -1,0 +1,458 @@
+/*
+ * Atlas: the shared world of the lab's three realms and its map.
+ * Laid paper, iron-gall ink, one vermilion rubric (the newest mark, the current place, the
+ * active choice; nothing else). Pictures show in true colour at rest; each enters once as its
+ * 1-bit Atkinson print and dissolves into colour. The retro lives in the rendering (dithered plates,
+ * hatching, the 2px bit grid, the dissolve), never in the type.
+ *
+ * Two families. EB Garamond for everything a person wrote; IBM Plex Mono for every string a
+ * machine would write (dates, counts, addresses, install lines, code).
+ * Sizes: desktop 14 small · 15 code · 19 body · 22 lead · 43 title · 94 display;
+ *        phone   13 code · 14 small · 19 · 22 · 32 · 44.
+ * Roles: .meta (Plex, small) .label (caps, small) .body .lead .title .display, and the
+ * section head (title size, italic 400). Garamond weights come from --w-text / --w-strong,
+ * which an ink wall raises a little (light type on dark reads thinner); Plex is always 400/500.
+ */
+
+/* Plex Mono has no box-drawing glyphs, and the browser's own fallback is not monospaced, so
+   a README's diagram would lose its columns. Borrow only those glyphs from a system mono
+   whose advance is Plex's 0.6em (Menlo's 0.602em scaled), under Plex's own family name. */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('Courier New');
+  unicode-range: U+2500-257F, U+2580-259F, U+25A0-25FF;
+  font-weight: 400;
+  size-adjust: 99.66%;
+}
+
+/* metric-matched stand-ins, so the page does not jump when Garamond arrives */
+@font-face {
+  font-family: 'EB Garamond Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
+  size-adjust: 93.7%;
+  ascent-override: 107.5%;
+  descent-override: 31.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'EB Garamond Fallback';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic');
+  size-adjust: 91.4%;
+  ascent-override: 110.2%;
+  descent-override: 32.6%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --paper: #f7f0e4;                     /* oklch(0.958 0.018 84) */
+  --ink: #2f1f15;                       /* oklch(0.255 0.03 52), 14:1 on paper */
+  --rubric: #bf3513;                    /* oklch(0.535 0.18 34), 5:1 on paper */
+  --chain: oklch(0.915 0.022 80 / 0.24);
+  --fold: oklch(0.255 0.03 52 / 0.16);
+
+  --serif: 'EB Garamond Variable', 'EB Garamond Fallback', serif;
+  --mono: 'IBM Plex Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* type sizes: six a page */
+  --small: 0.875rem;
+  --code: 0.9375rem;
+  /* older names, kept as aliases: the home page uses them */
+  --label: var(--small);
+  --meta: var(--small);
+  --body: 1.1875rem;
+  --lead: 1.375rem;
+  --title: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
+  --display: clamp(2.75rem, 1rem + 5.4vw, 6rem);
+
+  /* Garamond weights; raised on an ink wall (html.realm-art, .m-art) */
+  --w-text: 400;
+  --w-strong: 500;
+
+  /* one spacing scale */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --s9: 6rem;
+
+  --pad: clamp(1rem, 4vw, 3rem);
+  --wide: 84rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* a thick and a thin rule, as under a title, on the bit grid */
+  --tt: linear-gradient(var(--ink) 0 4px, transparent 4px 6px, var(--ink) 6px 8px);
+  /* leaders: square dots, one bit each, three bits apart */
+  --dots: linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 6px);
+}
+
+/* light type on the ink wall reads thinner than it is: a touch more weight, a hair more air */
+html.realm-art, .m-art {
+  --w-text: 440;
+  --w-strong: 540;
+  letter-spacing: 0.005em;
+  font-weight: var(--w-text);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html:not(.js) .needs-js, html.js .no-js { display: none !important; }
+
+html {
+  color: var(--ink);
+  background-color: var(--paper);
+  /* laid paper: the chain lines of the mould, faint */
+  background-image: repeating-linear-gradient(90deg, transparent 0 5.62rem, var(--chain) 5.72rem, transparent 5.82rem 6.25rem);
+  background-position: center top;
+  scrollbar-color: var(--ink) var(--paper);
+  scrollbar-gutter: stable;
+  caret-color: var(--rubric);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--body);
+  font-weight: var(--w-text);
+  line-height: 1.5;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  overflow-anchor: none; /* filtering keeps its own anchor */
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+[tabindex='-1']:focus { outline: none; }
+
+p, figure, h1, h2, h3, h4, pre { margin: 0; }
+h1, h2, h3, h4 { font-size: inherit; font-weight: var(--w-text); }
+strong, b { font-weight: var(--w-strong); }
+button { font: inherit; color: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.skip {
+  position: absolute;
+  left: var(--pad);
+  top: var(--s3);
+  z-index: 20;
+  padding: var(--s2) var(--s4);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* ———————————————————— type roles ———————————————————— */
+
+.meta {
+  font-family: var(--mono);
+  font-size: var(--small);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--serif);
+  font-size: var(--small);
+  font-weight: var(--w-strong);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.body {
+  font-size: var(--body);
+  font-weight: var(--w-text);
+  line-height: 1.5;
+}
+.lead {
+  font-size: var(--lead);
+  font-weight: var(--w-text);
+  line-height: 1.35;
+}
+.display {
+  font-size: var(--display);
+  font-weight: var(--w-text);
+  line-height: 0.95;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.title {
+  font-size: var(--title);
+  font-weight: var(--w-strong);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* a section's head: the title's size, in the book's italic, so it never reads as a work's title */
+.sec-head, .dist-head .title {
+  font-size: var(--title);
+  font-style: italic;
+  font-weight: var(--w-text);
+  letter-spacing: 0;
+}
+.newest { color: var(--rubric); white-space: nowrap; }
+.sep { padding-inline: var(--s2); }
+
+/* pixel marks: drawings, not type */
+.px {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  shape-rendering: crispEdges;
+}
+.src .px, .nav .px, .chan .px, .act .px { width: 12px; height: 12px; margin-left: 0.4em; vertical-align: 0.05em; }
+
+/* hatch swatches: a specimen of the engraver's mark for each subject */
+.sw {
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background-color: var(--paper);
+  background-image: var(--hatch);
+  background-size: calc(var(--hw) * 2px) calc(var(--hh) * 2px);
+  image-rendering: pixelated;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* leaders */
+.ldr {
+  display: block;
+  min-width: var(--s5);
+  height: 2px;
+  background: var(--dots) 0 0 / 6px 2px repeat-x;
+}
+
+/* addresses break only after / ? & : each piece between those stays whole */
+.seg { white-space: nowrap; }
+
+/* the one external link of a work: its address, in the machine's hand */
+.src {
+  overflow-wrap: break-word;
+  text-decoration-line: underline;
+  text-underline-offset: 0.25em;
+}
+.src:hover { text-decoration-thickness: 2px; }
+
+
+
+/* ———————————————————— the masthead ———————————————————— */
+
+.mast {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s6);
+  padding-block: var(--s2);
+  border-bottom: 2px solid var(--ink);
+}
+.mast-mark {
+  font-size: var(--lead);
+  font-weight: var(--w-strong);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.mast-mark a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.mast-mark a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.mast-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+}
+/* every link at least 44px square to the thumb */
+.mast-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--s2);
+  text-decoration-line: none;
+}
+.mast-nav li:last-child a { padding-right: 0; }
+.mast-nav a:hover { text-decoration-line: underline; }
+.mast-nav a[aria-current='page'] {
+  color: var(--rubric);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+.mast-nav .px { width: 12px; height: 12px; margin-left: 0.4em; vertical-align: 0.05em; }
+
+/* a thick and a thin rule, as under a title on a title page */
+.tt-rule {
+  display: block;
+  height: 8px;
+  background: var(--tt);
+}
+
+@media (max-width: 640px) {
+  :root { --pad: 1rem; --code: 0.8125rem; }
+  .mast { padding-top: var(--s1); }
+  /* the nav takes its own row under the wordmark, spread across it */
+  .mast-nav { width: 100%; }
+  .mast-nav ul { justify-content: space-between; gap: 0; }
+  .mast-nav li:first-child a { padding-left: 0; }
+}
+/* the narrowest phones: tighter padding keeps all five links on one row; each stays 44px */
+@media (max-width: 400px) {
+  .mast-nav a { padding-inline: var(--s1); }
+}
+
+/* ———————————————————— about ———————————————————— */
+
+
+.about {
+  width: min(100% - 2 * var(--pad), 40rem);
+  margin: var(--s9) auto 0;
+  padding-bottom: var(--s8);
+}
+.about .sec-head { text-align: center; }
+.about .sec-head::after {
+  content: '';
+  display: block;
+  width: 6rem;
+  height: 8px;
+  margin: var(--s4) auto 0;
+  background: var(--tt);
+}
+.bio {
+  margin-top: var(--s6);
+  max-width: 27em;
+  text-wrap: pretty;
+}
+.chan { list-style: none; margin: var(--s6) 0 0; padding: 0; }
+.chan a {
+  display: grid;
+  grid-template-columns: auto minmax(var(--s5), 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--s2);
+  min-height: 2.75rem;
+  padding-block: var(--s2);
+  text-decoration: none;
+}
+.chan a:hover .chan-l { text-decoration: underline; text-underline-offset: 0.22em; }
+.chan-note { overflow-wrap: anywhere; text-align: right; }
+/* Substack first, and given the weight: it is where the essays go out */
+.chan-main { margin-bottom: var(--s4); }
+.chan-main a {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  border: 2px solid var(--ink);
+}
+.chan-main .chan-l { font-weight: var(--w-strong); }
+.chan-main a:hover { background: var(--ink); color: var(--paper); }
+.chan-main a:hover .chan-l { text-decoration: none; }
+
+.imprint {
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+  border-top: 2px solid var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
+
+@media (max-width: 640px) {
+  .chan-main a { grid-template-columns: 1fr; row-gap: var(--s1); }
+  .chan-main .chan-note { text-align: left; }
+}
+
+/* ———————————————————— motion ———————————————————— */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ———————————————————— a realm's head ———————————————————— */
+
+.realm-head {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s7) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s5) var(--s7);
+  padding-bottom: calc(var(--s5) + 8px);
+  background: var(--tt) left bottom / 100% 8px no-repeat;
+}
+.rh-name .display { margin-left: -0.04em; }
+.rh-blurb { margin-top: var(--s4); max-width: 40ch; text-wrap: pretty; }
+.rh-count { margin-top: var(--s2); }
+@media (max-width: 760px) {
+  .realm-head { grid-template-columns: minmax(0, 1fr); margin-top: var(--s5); }
+}
+
+/* ———————————————————— between pages: a 1-bit dissolve ———————————————————— */
+
+/*
+ * Going from page to page, the next page resolves over the last bit by bit, through an 8×8
+ * ordered-dither mask at 2px a bit (the tiles and @keyframes atlas-bits come from Head.astro).
+ * Navigation only: nothing is dithered once a page has arrived. Off under reduced motion;
+ * a browser without cross-document view transitions simply navigates.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 360ms; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) {
+    animation: atlas-bits 360ms linear both;
+    mix-blend-mode: normal;
+    -webkit-mask-size: 16px 16px;
+    mask-size: 16px 16px;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+  }
+}

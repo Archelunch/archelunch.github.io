@@ -1,0 +1,242 @@
+/*
+ * HOME, under the map: three rooms, one front wall. Each room is made of its realm's material,
+ * the same as the realm page it leads to: Art the ink wall (printed in reverse), Code squared
+ * paper, Writing laid paper. Everything is readable at rest and nothing moves under the
+ * pointer. On a phone the rooms stack, each once.
+ * The room names share --nm-m with the map's CODE (map.css); the quote shares --nm-s.
+ */
+
+/* ———————————————————— materials ———————————————————— */
+
+.m-art {
+  /* the night gallery: paper type on an ink wall; the rubric lifted to read on it (5:1).
+     Its weights and tracking for type in reverse come from base.css (.m-art). */
+  --ink: #f7f0e4;
+  --paper: #2f1f15;
+  --rubric: #f0704a;
+  --chain: oklch(0.958 0.018 84 / 0.05);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(90deg, transparent 0 5.62rem, var(--chain) 5.72rem, transparent 5.82rem 6.25rem);
+}
+.m-code {
+  /* squared paper: the engineer's sheet the code page is printed on */
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(oklch(0.255 0.03 52 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.255 0.03 52 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+.m-writing {
+  /* laid paper: the chain lines of the mould */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(90deg, transparent 0 5.62rem, oklch(0.915 0.022 80 / 0.5) 5.72rem, transparent 5.82rem 6.25rem);
+}
+.m-art, .m-code, .m-writing { border: 2px solid #2f1f15; }
+
+/* ———————————————————— the rooms ———————————————————— */
+
+.tp {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s8) auto 0;
+  scroll-margin-top: var(--s5);
+}
+.tp:focus { outline: none; }
+.tp-rooms {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.tp-room {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s5) var(--s5) var(--s5);
+}
+
+/* a room's head: its name, what it holds, how many; a thick and a thin rule under it */
+.tp-head {
+  padding-bottom: calc(var(--s3) + 8px);
+  background: linear-gradient(currentColor 0 4px, transparent 4px 6px, currentColor 6px 8px) left bottom / 100% 8px no-repeat;
+}
+.tp-name {
+  font-size: var(--nm-m, var(--display));
+  margin-left: -0.04em;
+  white-space: nowrap;
+}
+.tp-blurb { margin-top: var(--s3); max-width: 40ch; text-wrap: pretty; }
+.tp-count { margin-top: var(--s2); }
+
+.tp-show {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding-block: var(--s5);
+}
+.tp-foot { margin-top: auto; }
+
+/* one way in */
+.tp-enter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  font-weight: var(--w-strong);
+  text-decoration: none;
+}
+.tp-enter:hover { background: var(--ink); color: var(--paper); }
+.tp-enter .px { width: 12px; height: 12px; margin-left: 0.5em; }
+@media (prefers-reduced-motion: no-preference) {
+  .tp-enter .px { transition: transform 0.25s var(--ease); }
+  .tp-enter:hover .px { transform: translateX(3px); }
+}
+
+/* ———————————————————— a work: title, then Kind · date ———————————————————— */
+
+.tp-t {
+  font-weight: var(--w-strong);
+  line-height: 1.25;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-wrap: pretty;
+}
+/* a machine's name (a package, a repository) in the machine's hand */
+.tp-t.is-machine { font-family: var(--mono); font-weight: 500; overflow-wrap: anywhere; }
+/* the title answers for the whole work: picture, label and row */
+.tp-t::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.tp-t:focus-visible { outline: none; }
+.tp-print:has(.tp-t:focus-visible), .tp-item:has(.tp-t:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.tp-print:hover .tp-t, .tp-item:hover .tp-t { text-decoration-thickness: 2px; }
+
+.tp-m {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: var(--s1);
+}
+.tp-m .sep { padding-inline: var(--s2); }
+.tp-m .newest { margin-left: var(--s4); }
+
+/* ———————————————————— Art: the newest pictures, hung in colour ———————————————————— */
+
+.tp-wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s6) var(--s4);
+}
+.tp-print { position: relative; min-width: 0; }
+.tp-print.is-hung { grid-column: 1 / -1; }
+.tp-plate .plate-box { aspect-ratio: var(--r); }
+.tp-label { display: block; margin-top: var(--s3); }
+.is-hung .tp-t { font-size: var(--lead); }
+
+/* ———————————————————— Code: the parts list, the newest listing under its entry ———————————————————— */
+
+.tp-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+.tp-item {
+  position: relative;
+  padding-block: var(--s3);
+  border-bottom: 1px solid oklch(0.255 0.03 52 / 0.35);
+}
+.tp-item:last-child { border-bottom: 2px solid var(--ink); }
+.tp-item.is-writing .tp-t { font-size: var(--lead); line-height: 1.2; }
+.tp-x { display: block; margin-top: var(--s1); }
+.tp-x-k { font-style: italic; }
+
+.tp-spec { margin-top: var(--s3); min-width: 0; }
+.tp-sheet {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  border: 6px double var(--ink);
+  background: var(--paper);
+}
+/* the margin of the sheet: the package hatching, as on the code page */
+.tp-sheet::before {
+  content: '';
+  border-right: 2px solid var(--ink);
+  background-color: var(--paper);
+  background-image: var(--hatch);
+  background-size: calc(var(--hw) * 2px) calc(var(--hh) * 2px);
+  image-rendering: pixelated;
+}
+/* a long line wraps under itself with a hanging indent, so each line still reads as one */
+.tp-lst { white-space: pre-wrap; }
+.tp-lst .l {
+  display: inline-block;
+  width: 100%;
+  padding-left: 2ch;
+  text-indent: -2ch;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.tp-code {
+  margin: var(--s3) var(--s4);
+  /* the opening of the README, cut at a whole line */
+  max-height: 10lh;
+  overflow: hidden;
+}
+.tp-from { margin-top: var(--s1); overflow-wrap: anywhere; }
+.nowrap { white-space: nowrap; }
+
+/* ———————————————————— Writing: the first sentence, set large and attributed ———————————————————— */
+
+.tp-quote { margin: 0; }
+.tp-quote blockquote { margin: 0; }
+.tp-quote p {
+  font-size: var(--nm-s, var(--title));
+  font-style: italic;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.tp-hang { margin-left: -0.38em; }
+.tp-cite { margin-top: var(--s3); display: flex; flex-wrap: wrap; align-items: baseline; }
+.tp-cite cite { margin-left: 0.3em; }
+.tp-cite .sep { padding-inline: var(--s2); }
+
+/* ———————————————————— the thread between two rooms ———————————————————— */
+
+.tp-threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.tp-threads g { --thread: var(--ink); }
+.tp-thread { fill: none; stroke: var(--thread); stroke-width: 2; stroke-dasharray: 2 4; }
+.tp-thread-end { fill: var(--thread); }
+/* an end under the pointer or the keyboard lights its thread, and its partner's title */
+.tp-rooms:has([data-end='t0']:is(:hover, :focus-within)) [data-t='t0'],
+.tp-rooms:has([data-end='t1']:is(:hover, :focus-within)) [data-t='t1'] { --thread: var(--rubric); }
+.tp-rooms:has([data-end='t0']:is(:hover, :focus-within)) [data-end='t0'] .tp-t,
+.tp-rooms:has([data-end='t1']:is(:hover, :focus-within)) [data-end='t1'] .tp-t { color: var(--rubric); }
+
+/* ———————————————————— narrower: the rooms one under another ———————————————————— */
+
+@media (max-width: 1023px) {
+  .tp { margin-top: var(--s7); }
+  .tp-rooms { grid-template-columns: minmax(0, 1fr); }
+  .tp-threads { display: none; }
+}
+@media (max-width: 639px) {
+  .tp-room { padding: var(--s5) var(--s4); }
+  .tp-show { gap: var(--s4); }
+}

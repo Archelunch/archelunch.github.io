@@ -1,0 +1,66 @@
+---
+/**
+ * The running head of every Atlas page: a compact wordmark home, and the realms.
+ * On the home page the wordmark is the page's <h1> and prints in once, bit by bit;
+ * elsewhere it is a plain link and the page's own <h1> names the realm.
+ * Also renders the skip link, which targets #main (give your <main> that id).
+ * The nav is the one way between the realms, at every width; on a phone it takes its own row.
+ */
+import Px from './Px.astro';
+
+interface Props {
+  current: 'home' | 'art' | 'code' | 'writing' | 'none';
+}
+const { current } = Astro.props;
+const home = current === 'home';
+const items = [
+  { id: 'art', label: 'Art', href: '/art/' },
+  { id: 'code', label: 'Code', href: '/code/' },
+  { id: 'writing', label: 'Writing', href: '/writing/' },
+  { id: 'about', label: 'About', href: '#about' },
+];
+const Mark = home ? 'h1' : 'p';
+---
+<a class="skip" href="#main">Skip to the content</a>
+<header class="mast">
+  <Mark class="mast-mark" id="wordmark"><a href="/" aria-current={home ? 'page' : undefined}>Pavlukhin Lab</a></Mark>
+  {home && (
+    <script is:inline>
+      /* the wordmark prints in once: ordered-dither bits of ink resolving into the crisp letters */
+      (() => {
+        const h = document.getElementById('wordmark');
+        if (!h || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const B = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+        const tile = (level) => {
+          let d = '';
+          for (let i = 0; i < 64; i++) if (B[i] < level) d += 'M' + (i % 8) + ' ' + ((i / 8) | 0) + 'h1v1h-1z';
+          return 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'><path d='" + d + "'/></svg>") + '")';
+        };
+        const set = (m) => { h.style.webkitMaskImage = m; h.style.maskImage = m; };
+        const clear = () => { set(''); h.style.webkitMaskSize = h.style.maskSize = ''; };
+        h.style.webkitMaskSize = h.style.maskSize = '8px 8px';
+        set(tile(0));
+        const frames = [6, 12, 20, 28, 36, 44, 52, 58, 64].map(tile);
+        const safety = setTimeout(clear, 2400);
+        const run = () => {
+          let k = 0;
+          const next = () => {
+            if (k < frames.length) { set(frames[k++]); setTimeout(next, 66); }
+            else { clearTimeout(safety); clear(); }
+          };
+          next();
+        };
+        const ready = document.fonts && document.fonts.load ? document.fonts.load("500 22px 'EB Garamond Variable'") : Promise.resolve();
+        Promise.race([ready, new Promise((r) => setTimeout(r, 900))]).then(run, run);
+      })();
+    </script>
+  )}
+  <nav class="mast-nav" aria-label="Realms">
+    <ul>
+      {items.map((it) => (
+        <li><a href={it.href} aria-current={it.id === current ? 'page' : undefined}>{it.label}</a></li>
+      ))}
+      <li><a href="https://meandnotes.substack.com" rel="me">Substack<Px name="out" /></a></li>
+    </ul>
+  </nav>
+</header>

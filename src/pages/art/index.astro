@@ -1,0 +1,120 @@
+---
+/**
+ * Atlas realm: ART is PICTURES. The night gallery: the realm is printed in reverse, paper type
+ * on an ink wall, and the works hang on it in colour, each in the paper mount of its plate mark.
+ * The first time a picture comes into view it shows as its 1-bit print, then the ink lifts.
+ * Each district is led by its newest real picture, hung large beside its wall label; the rest
+ * hang in pairs, one larger and one smaller, alternating, the smaller on the larger's eye line.
+ * A work with no picture (a hatched placeholder) never hangs large.
+ * A wall label reads as a museum's does: title, medium and date, then a line about the work;
+ * a work that runs live can be run from its label, in the viewer.
+ */
+import Head from '../../site/shared/Head.astro';
+import Masthead from '../../site/shared/Masthead.astro';
+import RealmHead from '../../site/shared/RealmHead.astro';
+import Plate from '../../site/shared/Plate.astro';
+import Viewer from '../../site/shared/Viewer.astro';
+import About from '../../site/shared/About.astro';
+import Px from '../../site/shared/Px.astro';
+import { getLeaves, districtsOf, clientLeaf, type Leaf } from '../../site/shared/leaves';
+import '../../site/shared/plate.css';
+import '../../site/realms/art.css';
+
+const leaves = await getLeaves();
+const districts = districtsOf('art', leaves);
+const count = districts.reduce((n, d) => n + d.items.length, 0);
+const real = (l: Leaf) => l.mode === 'picture';
+
+interface Hung {
+  l: Leaf;
+  i: number;
+  /** hung large, beside its label */
+  hung: boolean;
+  /** hung large at the end of a district, the label on the other side */
+  mirror: boolean;
+  size?: 'big' | 'small';
+  /** the first of a pair of placeholders, which hang small, side by side */
+  phFirst?: boolean;
+}
+
+/** the wall, in page order: the viewer turns through it as it hangs */
+let at = 0;
+const wall = districts.map((d) => {
+  // the newest real picture leads; the rest keep their order
+  const lead = d.items.find(real) ?? d.items[0];
+  const rest = d.items.filter((l) => l !== lead);
+  const items: Hung[] = [{ l: lead, i: 0, hung: real(lead), mirror: false, size: real(lead) ? undefined : 'small' }];
+  // a lone last picture hangs large too, mirrored
+  const lone = rest.length % 2 === 1 ? rest[rest.length - 1] : undefined;
+  const pairs = rest.filter((l) => l !== lone);
+  for (let k = 0; k < pairs.length; k += 2) {
+    const [a, b] = [pairs[k], pairs[k + 1]];
+    if (!real(a) && !real(b)) {
+      items.push({ l: a, i: 0, hung: false, mirror: false, size: 'small', phFirst: true }, { l: b, i: 0, hung: false, mirror: false, size: 'small' });
+      continue;
+    }
+    // the larger alternates from pair to pair, unless only one of the two is a picture
+    let aBig = (k / 2) % 2 === 0;
+    if (real(a) !== real(b)) aBig = real(a);
+    items.push({ l: a, i: 0, hung: false, mirror: false, size: aBig ? 'big' : 'small' }, { l: b, i: 0, hung: false, mirror: false, size: aBig ? 'small' : 'big' });
+  }
+  if (lone) items.push({ l: lone, i: 0, hung: real(lone), mirror: real(lone), size: real(lone) ? undefined : 'small' });
+  items.forEach((x) => (x.i = at++));
+  return { ...d, items };
+});
+const order = wall.flatMap((d) => d.items.map((x) => clientLeaf(x.l)));
+const id = (s: string) => s.toLowerCase().replace(/\W+/g, '-');
+---
+<!doctype html>
+<html lang="en" class="realm-art">
+  <head>
+    <Head title="Art · Pavlukhin Lab" description="Shaders, sketches, video and games by Michael Pavlukhin." />
+  </head>
+  <body>
+    <Masthead current="art" />
+
+    <main id="main" tabindex="-1">
+      <RealmHead realm="art" count={count} />
+
+      {wall.map((d) => (
+        <section class="district" aria-labelledby={`d-${id(d.name)}`}>
+          <h2 class="dist-head" id={`d-${id(d.name)}`}><span class="title">{d.name}</span><span class="meta">{d.items.length}</span></h2>
+          <div class="gallery">
+            {d.items.map(({ l, i, hung, mirror, size, phFirst }) => (
+              <article class:list={['card', 'piece', hung ? 'hung' : ['pair', size], mirror && 'mirror', phFirst && 'ph-first']} id={l.slug}>
+                <Plate leaf={l} sizes={hung ? '(min-width: 1100px) 62vw, 100vw' : '(min-width: 900px) 56vw, (min-width: 640px) 48vw, 100vw'} eager={i === 0} />
+                <div class="label-card">
+                  <h3 class:list={['piece-title', hung && 'title']}>
+                    <button class="card-b needs-js" type="button" data-open={i}>{l.title}</button>
+                    {l.href ? <a class="no-js" href={l.href}>{l.title}</a> : <span class="no-js">{l.title}</span>}
+                  </h3>
+                  <p class="tomb"><span class="tomb-m">{l.medium}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time></p>
+                  <p class="piece-sum">{l.summary}</p>
+                  {l.live?.embed && (
+                    <p class="live-line needs-js">
+                      <button class="run over" type="button" data-open={i} data-run><Px name="live" /><span>Run it live</span></button>
+                      <span class="meta">loads from {l.live.host}</span>
+                    </p>
+                  )}
+                  {l.live && !l.live.embed && l.live.href && (
+                    <p class="live-line">
+                      <a class="run over" href={l.live.href}><Px name="live" /><span>Runs live at {l.live.host}</span><Px name="out" /></a>
+                    </p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
+
+    <About />
+    <Viewer />
+
+    <script type="application/json" id="atlas-data" set:html={JSON.stringify({ leaves: order })}></script>
+    <script>
+      import '../../site/shared/client.ts';
+    </script>
+  </body>
+</html>

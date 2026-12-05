@@ -1,0 +1,170 @@
+/*
+ * CODE: the parts catalogue. Squared paper, a ruled sheet of specimens, the machine's type set
+ * one size up for names (Plex Mono at lead size, its only appearance that large). A specimen
+ * reads top to bottom: name and kind, the listing, what it is, the install line (packages
+ * only), and one line of facts. A card shows a listing whole up to --rows lines and stops at a
+ * whole line after that; the viewer has the rest. The code is the picture, so it gets the width.
+ */
+html.realm-code {
+  /* squared paper: an engineer's grid, faint, on the 2px bit grid */
+  background-image:
+    linear-gradient(oklch(0.255 0.03 52 / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.255 0.03 52 / 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center top;
+  /* the rubric deepened, so it holds 4.5:1 where two rules cross (#bf3513 falls to 3.93 there) */
+  --rubric: #a82e10;
+}
+
+/* the key: one line of type, set in the listings' own type */
+.key {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s6) auto 0;
+  text-wrap: pretty;
+}
+.key-k { font-style: italic; }
+.key-i { white-space: nowrap; }
+.key .lst { margin-right: var(--s1); white-space: nowrap; }
+
+.district {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s8) auto 0;
+}
+.dist-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.dist-head .meta { margin-left: auto; }
+
+/* the sheet: cells ruled on every side, the rules shared, like a specimen table */
+.specimens {
+  --rows: 16;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 4px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  background: var(--paper);
+}
+/* each cell is three rows of the sheet (name, plate, account), shared with its neighbour */
+.specimen {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  padding: var(--s4) var(--s5) var(--s5);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+.spec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-bottom: var(--s2);
+}
+.spec-name {
+  font-family: var(--mono);
+  font-size: var(--lead);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+/* the name opens the work; its hit area is at least 44px tall */
+.name-b {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.name-b:hover, .specimen:hover .name-b { text-decoration-thickness: 2px; }
+.spec-kind { flex: none; }
+
+/* the plate fills its row of the sheet: a listing up to --rows lines, a picture at 3:2 or more */
+.spec-plate { cursor: pointer; display: flex; flex-direction: column; min-width: 0; }
+.spec-plate .plate-mark { flex: 1; display: flex; flex-direction: column; }
+.spec-plate .plate-box { flex: 1; min-height: 14rem; }
+.spec-plate .pm-picture { aspect-ratio: 3 / 2; }
+.spec-plate .pm-listing { display: flex; flex-direction: column; align-items: stretch; }
+.spec-plate .pm-listing .listing { position: relative; inset: auto; flex: 1; width: 100%; }
+.spec-plate .pm-listing .code { height: auto; max-height: calc(var(--rows) * 1lh); }
+
+/* the account: what it is, how to install it, and one line of facts */
+.spec-body { margin-top: var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.spec-sum { max-width: 27em; text-wrap: pretty; }
+.spec-title { font-weight: var(--w-strong); }
+.spec-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding-block: var(--s2);
+  border-block: 1px solid oklch(0.255 0.03 52 / 0.35);
+}
+.spec-install code { overflow-wrap: anywhere; }
+.copy {
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+.copy:hover { background: var(--ink); color: var(--paper); }
+.spec-line { line-height: 1.6; }
+/* the source link's hit area reaches 44px without moving the line */
+.spec-line .src { padding-block: 0.8125rem; }
+.spec-line .newest { margin-left: var(--s3); }
+.stars { white-space: nowrap; }
+.stars .px { width: 18px; height: 18px; margin-right: var(--s1); vertical-align: -0.2em; }
+
+.xrefs { list-style: none; margin: 0; padding: 0; }
+.xref-k { font-style: italic; }
+
+/* two columns of specimens on a wide sheet */
+@media (min-width: 900px) {
+  .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .specimens.is-wide { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* a wide specimen: the listing across the whole sheet, shown whole; the account in two columns */
+@media (min-width: 900px) {
+  .is-wide { --rows: 999; }
+  .is-wide .specimen { grid-row: auto; grid-template-rows: none; }
+  .is-wide .spec-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s7);
+    align-items: start;
+  }
+  .is-wide .spec-sum { grid-column: 1; grid-row: 1 / span 2; }
+  .is-wide .xrefs { grid-column: 1; }
+  .is-wide .spec-install, .is-wide .spec-line { grid-column: 2; }
+  .is-wide .spec-plate .pm-picture { aspect-ratio: 21 / 9; }
+}
+
+/* a phone: the listing gets the width, the mount and margins step back */
+@media (max-width: 639px) {
+  .specimens { --rows: 10; }
+  .district { margin-top: var(--s7); }
+  .specimen { padding: var(--s3) var(--s3) var(--s4); }
+  .spec-plate .plate-mark { padding: 4px; }
+  .spec-plate .listing { grid-template-columns: 14px minmax(0, 1fr); }
+  .spec-plate .listing .code { margin-inline: var(--s3); }
+  .key { margin-top: var(--s5); }
+}

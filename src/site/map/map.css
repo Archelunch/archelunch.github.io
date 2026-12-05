@@ -1,0 +1,524 @@
+/*
+ * A Map of the Lab. The first screen is a chart in two tones: the engraved field on a canvas,
+ * and over it the realms' signs (name, count, door), the year labels, the markers with their
+ * titles, a small cartouche, a legend, and a caption that follows the reader's attention.
+ * Two charts: landscape, and portrait for a phone held upright.
+ *
+ * The realm names read in proportion to what each realm holds: Art the largest, Writing the
+ * smallest. Their three sizes are shared with the rooms below (--nm-m) and the title role.
+ */
+
+:root {
+  --nm-l: max(3.25rem, min(var(--display), 6vw));
+  --nm-m: max(2.75rem, min(var(--display), 4.5vw));
+  --nm-s: var(--title);
+}
+
+/* each placed thing carries its spot on both charts; the chart in use picks one */
+.mk, .sign, .year-l { --x: var(--lx); --y: var(--ly); }
+
+.map { position: relative; }
+.map-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(100svh - var(--mast-h, 3.875rem), 52rem);
+  min-height: 32rem;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+}
+.map-plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container: plot / size;
+}
+.map-field {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* the chart keeps its proportions and is drawn as large as the plot allows */
+.map-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 16 / 9;
+  width: min(100cqw, 100cqh * 16 / 9);
+  container: frame / inline-size;
+  z-index: 2;
+}
+.map .bodies, .map .signs { list-style: none; margin: 0; padding: 0; }
+
+/* skip the map: hidden until the keyboard reaches it */
+.map-skip {
+  position: absolute;
+  left: var(--pad);
+  top: var(--s3);
+  z-index: 8;
+  padding: var(--s2) var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  text-decoration: none;
+}
+.map-skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ———————————————————— the realms' signs: name, count, door ———————————————————— */
+
+.sign {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% calc(var(--nm) * -0.5);
+  z-index: 3;
+  display: grid;
+  grid-template-areas: 'name name' 'n door';
+  justify-content: center;
+  justify-items: center;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.sign-art { --nm: var(--nm-l); }
+.sign-code { --nm: var(--nm-m); }
+.sign-writing { --nm: var(--nm-s); }
+.sign-name {
+  grid-area: name;
+  padding-left: 0.12em; /* balances the tracking after the last capital */
+  font-size: var(--nm);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sign-n { grid-area: n; white-space: nowrap; }
+.door {
+  grid-area: door;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: var(--w-strong);
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.door:hover { background: var(--ink); color: var(--paper); }
+.door:focus-visible { outline-offset: 3px; }
+.door .px { width: 12px; height: 12px; margin-left: 0.5em; }
+@media (prefers-reduced-motion: no-preference) {
+  .door .px { transition: transform 0.25s var(--ease); }
+  .door:hover .px { transform: translateX(3px); }
+}
+
+.year-l[data-off~='land'], .year-l.is-clash { display: none; }
+.year-l {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  font-family: var(--mono);
+  font-size: var(--small);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ———————————————————— bodies ———————————————————— */
+
+.mk {
+  /* marker sizes follow the chart; where round() exists they snap to the 2px bit */
+  --d0: clamp(56px, 4.2cqw, 72px);
+  --c0: clamp(52px, 3.8cqw, 66px);
+  --pw0: clamp(46px, 3.3cqw, 58px);
+  --ph0: clamp(58px, 4.2cqw, 74px);
+  --d: var(--d0);
+  --c: var(--c0);
+  --pw: var(--pw0);
+  --ph: var(--ph0);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a hit area of at least 44px round a small marker */
+.mk::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
+.mk:focus-visible { outline: none; }
+.mk:focus-visible .mk-face { outline: 2px solid var(--ink); outline-offset: 3px; }
+.mk.is-hot .mk-face { outline: 2px solid var(--rubric); outline-offset: 3px; }
+.mk.is-partner .mk-face { outline: 2px dotted var(--rubric); outline-offset: 3px; }
+.mk.is-hot, .mk:focus-visible { z-index: 5; }
+.mk.is-partner { z-index: 4; }
+
+.mk-face { position: relative; display: block; }
+.mk-pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  background-color: var(--paper);
+  background-image: var(--hatch);
+  background-size: calc(var(--hw) * 2px) calc(var(--hh) * 2px);
+  image-rendering: pixelated;
+}
+.mk-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mk-pic[data-fit='contain'] img { object-fit: contain; mix-blend-mode: multiply; }
+/* with script, a picture waits on its hatching until its print is struck: never colour first */
+.js .mk-pic:not(.has-bits) img { visibility: hidden; }
+.mk-pic canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  visibility: hidden;
+}
+.mk-pic.has-bits canvas { visibility: visible; }
+
+/* Art: medallions, struck like coins */
+.mk-coin { width: var(--d); height: var(--d); border-radius: 50%; }
+.mk-coin .mk-pic img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; }
+/* before the bits arrive: the rim and its bare ring drawn by the box itself */
+.mk-coin .mk-pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper);
+}
+.mk-coin .mk-pic.has-bits::after { content: none; }
+
+/* Code: square slips in a ruled border */
+.mk-slip {
+  width: var(--c);
+  height: var(--c);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+/* Writing: a page with its corner turned down */
+.mk-page {
+  width: var(--pw);
+  height: var(--ph);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+.mk-page::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-left: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  background: linear-gradient(45deg, var(--paper) 0 calc(50% + 1px), var(--ink) calc(50% + 1px) calc(50% + 3px), transparent calc(50% + 3px));
+}
+
+@supports (width: round(down, 3px, 2px)) {
+  .mk {
+    --d: round(down, var(--d0), 2px);
+    --c: round(down, var(--c0), 2px);
+    --pw: round(down, var(--pw0), 2px);
+    --ph: round(down, var(--ph0), 2px);
+  }
+}
+
+/* ———————————————————— titles ———————————————————— */
+
+.mk-label {
+  position: absolute;
+  display: block;
+  width: max-content;
+  max-width: 12em;
+  font-size: var(--small);
+  font-weight: var(--w-strong);
+  line-height: 1.2;
+  text-wrap: balance;
+  pointer-events: none;
+}
+/* where script has not placed it (or there is none): beside the marker, away from its core */
+.mk:not(.lb-on) .mk-label { top: 50%; translate: 0 -50%; }
+.mk[data-side='r']:not(.lb-on) .mk-label { left: calc(100% + 8px); }
+.mk[data-side='l']:not(.lb-on) .mk-label { right: calc(100% + 8px); text-align: right; }
+/* a machine's name (a package, a repository) in the machine's hand */
+.mk-label.is-machine, .ix-list .is-machine { font-family: var(--mono); font-weight: 500; }
+.mk.lb-measure .mk-label { visibility: hidden; left: 0; top: 0; translate: none; }
+.mk.lb-l .mk-label { text-align: right; }
+.mk.lb-c .mk-label { text-align: center; }
+.mk.is-hot .mk-label, .mk.is-partner .mk-label, .mk:focus-visible .mk-label {
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+.mk.is-partner .mk-label { color: var(--rubric); }
+.mk:hover .mk-label, .mk.is-hot .mk-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* ———————————————————— the cartouche ———————————————————— */
+
+.cartouche {
+  position: absolute;
+  left: var(--s5);
+  top: var(--s4);
+  z-index: 4;
+  max-width: 16rem;
+  padding: var(--s2) var(--s4) var(--s3);
+  border: 6px double var(--ink);
+  background: var(--paper);
+  text-align: center;
+}
+.ct-title {
+  font-size: var(--lead);
+  font-style: italic;
+  font-weight: var(--w-text);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.ct-by { margin-top: var(--s2); font-size: var(--small); }
+.ct-by .sep { padding-inline: var(--s1); }
+
+/* ———————————————————— the legend ———————————————————— */
+
+.legend {
+  position: absolute;
+  left: var(--s5);
+  bottom: var(--s4);
+  z-index: 4;
+  padding: var(--s2) var(--s4) var(--s3);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-size: var(--small);
+  line-height: 1.3;
+}
+.lg-marks {
+  list-style: none;
+  margin: 0 0 var(--s2);
+  padding: 0 0 var(--s2);
+  display: flex;
+  gap: var(--s4);
+  border-bottom: 2px solid var(--ink);
+}
+.lg-marks li { display: inline-flex; align-items: center; gap: var(--s2); }
+.lg-key { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s1); font-style: italic; }
+
+.lg-sym {
+  display: block;
+  flex: none;
+  background-color: var(--paper);
+  image-rendering: pixelated;
+}
+.lg-art {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background-image: var(--hatch-shader);
+  background-size: 16px 16px;
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+.lg-code {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  background-image: var(--hatch-code);
+  background-size: 32px 16px;
+}
+.lg-writing {
+  position: relative;
+  width: 17px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  background-image: var(--hatch-writing);
+  background-size: 24px 8px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+/* a map's scale bar: a year, in alternate quarters of ink and paper */
+.lg-bar {
+  flex: none;
+  width: 4rem;
+  height: 8px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(90deg, var(--ink) 0 25%, transparent 25% 50%, var(--ink) 50% 75%, transparent 75%);
+}
+.lg-line { flex: none; width: 40px; height: 10px; overflow: visible; }
+.lg-line path { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.lg-dots path { stroke-dasharray: 2 4; }
+.lg-dash path { stroke-dasharray: 6 6; }
+
+/* ———————————————————— the caption ———————————————————— */
+
+.map-cap {
+  position: absolute;
+  z-index: 6;
+  width: min(21rem, calc(100% - 24px));
+  padding: var(--s3) var(--s4) var(--s4);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  pointer-events: none;
+}
+.map-cap.is-docked { left: 8px; right: 8px; width: auto; }
+.map-cap.is-docked .cap-title { font-size: var(--body); }
+.cap-kind { font-size: var(--small); line-height: 1.3; }
+.cap-kind .sep { padding-inline: var(--s2); }
+.cap-title {
+  margin-top: var(--s1);
+  font-size: var(--lead);
+  font-weight: var(--w-strong);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.cap-sum {
+  margin-top: var(--s2);
+  font-size: var(--small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.cap-note {
+  margin-top: var(--s3);
+  padding-top: var(--s2);
+  background: var(--dots) left top / 100% 2px no-repeat;
+  font-size: var(--small);
+  line-height: 1.4;
+}
+.cap-note.is-thread { background-image: linear-gradient(90deg, var(--rubric) 0 2px, transparent 2px 6px); background-size: 6px 2px; background-repeat: repeat-x; }
+.cap-note-h { display: block; font-style: italic; }
+.cap-note.is-thread .cap-note-h { color: var(--rubric); }
+
+/* ———————————————————— the list of all works ———————————————————— */
+
+.index {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s4) auto 0;
+}
+.index summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.index summary::-webkit-details-marker { display: none; }
+.index summary::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .index summary::before { transition: rotate 0.2s var(--ease); }
+}
+.index[open] summary::before { rotate: 90deg; }
+.index summary:hover .ix-sum { text-decoration: underline; text-underline-offset: 0.2em; }
+.ix-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s5) var(--s6);
+  padding: var(--s4) 0 var(--s5);
+}
+.ix-h { font-size: var(--lead); font-weight: var(--w-strong); }
+.ix-list { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.ix-list li { padding-block: var(--s2); border-top: 2px solid var(--fold); }
+.ix-list a { display: block; line-height: 1.25; text-decoration-color: var(--fold); }
+.ix-list a:hover { text-decoration-color: currentColor; }
+.ix-meta { display: flex; align-items: baseline; margin-top: var(--s1); }
+.ix-meta .sep { padding-inline: var(--s2); }
+
+/* ———————————————————— a phone held upright ———————————————————— */
+
+@media (orientation: portrait) {
+  .mk, .sign, .year-l { --x: var(--px); --y: var(--py); }
+  .year-l[data-off~='land'] { display: block; }
+  .year-l[data-off~='port'], .year-l.is-clash { display: none; }
+  /* the title strip and the chart fill the first screen; the legend follows below it */
+  .map-box { height: auto; min-height: 0; }
+  .map-plot { flex: none; height: max(26rem, 100svh - var(--mast-h, 6.5rem) - 3.25rem); }
+  .map-frame {
+    aspect-ratio: 400 / 640;
+    width: min(100cqw, 100cqh * 400 / 640);
+  }
+  .sign { grid-template-areas: 'name' 'n' 'door'; gap: var(--s1); }
+  .door { min-height: 2.75rem; margin-top: var(--s1); }
+  .sign-art { --nm: var(--display); }
+  .sign-code { --nm: var(--title); }
+  .sign-writing { --nm: var(--lead); }
+  .mk {
+    --d0: clamp(34px, 10cqw, 44px);
+    --c0: clamp(32px, 9.5cqw, 42px);
+    --pw0: clamp(28px, 8.5cqw, 36px);
+    --ph0: clamp(36px, 11cqw, 46px);
+  }
+  .mk-page { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+  .mk-page::after { width: 11px; height: 11px; }
+  /* only the newest two of each realm carry their titles; the rest show theirs when chosen */
+  .mk:not(.on-port) .mk-label, .map.is-live .mk.on-port:not(.lb-on, .lb-measure) .mk-label { display: none; }
+  .mk.is-hot .mk-label, .mk:focus-visible .mk-label { display: block; }
+  /* the cartouche is the sheet's title strip, above the chart; the legend a strip below */
+  .cartouche {
+    position: relative;
+    left: auto;
+    top: auto;
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--s3);
+    padding: var(--s2) var(--pad);
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    text-align: left;
+  }
+  .ct-title { font-size: var(--small); }
+  .ct-by { margin-top: 0; }
+  .legend {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1) var(--s4);
+    padding: var(--s2) var(--pad);
+    border: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .lg-marks { margin: 0; padding: 0; border: 0; gap: var(--s3); }
+  .lg-key { margin-top: 0; gap: var(--s2); }
+  .lg-bar { width: 2rem; }
+  .lg-line { width: 28px; }
+  .ix-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (orientation: landscape) and (max-width: 1100px) {
+  .ix-cols { grid-template-columns: minmax(0, 1fr); }
+}

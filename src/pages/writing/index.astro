@@ -1,0 +1,82 @@
+---
+/**
+ * Atlas realm: WRITING is READING. A reading room on laid paper, not a grid: each essay is a
+ * large typographic entry (date, title, its summary as a dek, one link out to Substack) facing
+ * its plate, and a line to the code it was written about. The fiction essay's plate is its own
+ * table, in colour (it enters as its print); Beyond Python's is its first sentence, set huge.
+ */
+import Head from '../../site/shared/Head.astro';
+import Masthead from '../../site/shared/Masthead.astro';
+import RealmHead from '../../site/shared/RealmHead.astro';
+import Plate from '../../site/shared/Plate.astro';
+import About from '../../site/shared/About.astro';
+import Px from '../../site/shared/Px.astro';
+import { getLeaves } from '../../site/shared/leaves';
+import { getCatalogue } from '../../lib/catalogue';
+import '../../site/shared/plate.css';
+import '../../site/realms/writing.css';
+
+const leaves = (await getLeaves()).filter((l) => l.realm === 'writing');
+const works = await getCatalogue();
+const substackOf = (slug: string) => works.find((w) => w.slug === slug)!.entry.data;
+/** the opening sentence of a passage */
+const firstSentence = (s: string) => s.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? s;
+
+const essays = leaves.map((l, k) => {
+  const d = substackOf(l.slug);
+  return {
+    l,
+    mirror: k % 2 === 1,
+    // where the essay is read: its original on Substack, else its source line
+    read: d.original ?? l.href,
+    // with no figure of its own, an essay's plate is its first sentence
+    quote: l.mode === 'cartouche' ? firstSentence(l.summary) : undefined,
+    code: l.threads.filter((t) => t.realm === 'code'),
+  };
+});
+---
+<!doctype html>
+<html lang="en" class="realm-writing">
+  <head>
+    <Head title="Writing · Pavlukhin Lab" description="Essays and tutorials by Michael Pavlukhin, first published on Substack." />
+  </head>
+  <body>
+    <Masthead current="writing" />
+
+    <main id="main" tabindex="-1">
+      <RealmHead realm="writing" count={essays.length} noun={['essay', 'essays']} />
+
+      <div class="room">
+        {essays.map(({ l, mirror, read, quote, code }) => (
+          <article class:list={['essay', mirror && 'mirror', quote && 'has-quote']} id={l.slug} data-colour-host aria-labelledby={`t-${l.slug}`}>
+            <div class="essay-plate">
+              <Plate leaf={l} quote={quote} sizes="(min-width: 1000px) 56vw, 100vw" eager />
+            </div>
+            <div class="essay-text">
+              <p class="leaf-meta"><time class="meta" datetime={l.iso}>{l.date}</time>{l.newest && <span class="label newest">newest</span>}</p>
+              <h2 class="title essay-title" id={`t-${l.slug}`}>{l.title}</h2>
+              <p class="dek">{l.summary}</p>
+              {read && <a class="read" href={read}>Read on Substack<Px name="out" /></a>}
+              {code.map((t) => (
+                <p class="thread"><a class="xref" href={t.href}><span class="xref-k">The code:</span> <span class="meta">{t.slug.split(/(?<=-)/).map((seg, k, all) => k < all.length - 1 ? <>{k > 0 && <wbr />}<span class="seg">{seg}</span></> : <><wbr /><span class="seg">{seg}<Px name="next" /></span></>)}</span></a></p>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <section class="subscribe" aria-labelledby="sub-head">
+        <a class="sub-link" href="https://meandnotes.substack.com" rel="me">
+          <span class="title sub-title" id="sub-head">Subscribe on Substack<Px name="out" scale={3} /></span>
+          <span class="sub-note"><span class="meta">meandnotes.substack.com</span><span class="sep" aria-hidden="true">·</span><span>essays by email</span></span>
+        </a>
+      </section>
+    </main>
+
+    <About />
+
+    <script>
+      import '../../site/shared/client.ts';
+    </script>
+  </body>
+</html>

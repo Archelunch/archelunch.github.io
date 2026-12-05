@@ -1,0 +1,131 @@
+---
+/**
+ * The rooms under the map: the plain-reading way into the lab. Three rooms side by side, each
+ * in its own material, its newest works readable at rest, and one way in. Art is the night
+ * gallery's ink wall with its newest pictures hung in true colour; Code is squared paper, its
+ * newest works as a parts list with the newest listing printed under its own entry; Writing is
+ * laid paper with the newest essay's first sentence set large and attributed. A dotted thread
+ * ties two works in neighbouring rooms when both are on the wall (home.ts draws it). The rooms
+ * are still: nothing moves under the pointer. On a phone they stack, each once.
+ */
+import { getLeaves, realmHref, type Leaf } from '../shared/leaves';
+import { REALMS, THREADS, type Realm } from '../shared/atlas';
+import Px from '../shared/Px.astro';
+import Plate from '../shared/Plate.astro';
+import Listing from '../shared/Listing.astro';
+import '../shared/plate.css';
+import './home.css';
+
+const leaves = await getLeaves();
+const of = (r: Realm) => leaves.filter((l) => l.realm === r);
+const realm = (r: Realm) => REALMS.find((x) => x.id === r)!;
+const ORDER: Realm[] = ['art', 'code', 'writing'];
+const NOUN: Record<Realm, [string, string]> = { art: ['work', 'works'], code: ['work', 'works'], writing: ['essay', 'essays'] };
+const count = (r: Realm) => {
+  const n = of(r).length;
+  return `${n} ${n === 1 ? NOUN[r][0] : NOUN[r][1]}`;
+};
+
+/* Art: its newest pictures, hung; the first large, the next two as a pair */
+const hung = of('art').filter((l) => l.mode === 'picture' && l.meta).slice(0, 3);
+/* Code: its three newest works, and the newest Python listing as the specimen */
+const codeItems = of('code').slice(0, 3);
+const specimen = of('code').find((l) => l.mode === 'listing' && l.lang === 'python');
+/* Writing: its newest essays, the first sentence of the newest set large */
+const writingItems = of('writing').slice(0, 3);
+const essay = writingItems[0];
+/* the specimen's provenance, "github.com/… · README": the source line breaks only before its dot */
+const fromParts = (specimen?.from ?? '').split(' · ');
+const firstSentence = essay?.summary.split(/(?<=[.!?])\s+/)[0];
+
+/* threads: drawn only between neighbouring rooms, and only when both ends are on the wall */
+const onWall = new Map<string, Leaf>([...hung, ...codeItems, ...writingItems].map((l) => [l.slug, l]));
+const neighbours = (a: Realm, b: Realm) => Math.abs(ORDER.indexOf(a) - ORDER.indexOf(b)) === 1;
+const threads = THREADS.filter((t) => onWall.has(t.a) && onWall.has(t.b) && neighbours(onWall.get(t.a)!.realm, onWall.get(t.b)!.realm));
+const endOf = new Map<string, { id: string; partner: Leaf }>();
+threads.forEach((t, k) => {
+  endOf.set(t.a, { id: `t${k}`, partner: onWall.get(t.b)! });
+  endOf.set(t.b, { id: `t${k}`, partner: onWall.get(t.a)! });
+});
+/* the realm pages' own words for a thread: the code page says "Written up in:", the writing page "The code:" */
+const short = (t: string) => t.split(/[:.](?:\s|$)/)[0];
+
+const hungSizes = '(min-width: 1024px) 34vw, calc(100vw - 4rem)';
+const hungWidths = [480, 800, 1280];
+---
+<div class="tp" id="rooms" tabindex="-1">
+  <div class="tp-rooms">
+    {ORDER.map((r) => (
+      <section class:list={['tp-room', `m-${r}`]} id={r} aria-labelledby={`${r}-h`}>
+        <header class="tp-head">
+          <h2 class="tp-name display" id={`${r}-h`}>{realm(r).name}</h2>
+          <p class="tp-blurb lead">{realm(r).blurb}</p>
+          <p class="tp-count meta">{count(r)}</p>
+        </header>
+
+        <div class="tp-show">
+          {r === 'art' && (
+            <ul class="tp-wall" role="list">
+              {hung.map((l, k) => (
+                <li class:list={['tp-print', k === 0 ? 'is-hung' : 'is-pair']} style={`--r:${(l.meta!.width / l.meta!.height).toFixed(3)}`}>
+                  <Plate leaf={l} class="tp-plate" widths={k === 0 ? hungWidths : [320, 480, 800]} sizes={k === 0 ? hungSizes : '(min-width: 1024px) 17vw, 50vw'} />
+                  <span class="tp-label">
+                    <a class="tp-t" href={realmHref('art', l.slug)}>{l.title}</a>
+                    <span class="tp-m"><span class="label">{l.kindOne}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time></span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {r === 'writing' && firstSentence && (
+            <figure class="tp-quote">
+              <blockquote cite={essay.href}>
+                <p><span class="tp-hang">“</span>{firstSentence}”</p>
+              </blockquote>
+              <figcaption class="tp-cite">from <cite>{short(essay.title)}</cite><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={essay.iso}>{essay.date}</time></figcaption>
+            </figure>
+          )}
+
+          {r !== 'art' && (
+            <ul class="tp-items" role="list">
+              {(r === 'code' ? codeItems : writingItems).map((l) => {
+                const end = endOf.get(l.slug);
+                return (
+                  <li class:list={['tp-item', `is-${r}`]} data-end={end?.id}>
+                    <a class:list={['tp-t', l.machine && 'is-machine']} href={realmHref(r, l.slug)}><span class="tp-t-text">{l.title}</span></a>
+                    <span class="tp-m">
+                      <span class="label">{l.kindOne}</span><span class="sep" aria-hidden="true">·</span><time class="meta" datetime={l.iso}>{l.date}</time>
+                      {l.newest && <span class="label newest">newest</span>}
+                    </span>
+                    {specimen && l.slug === specimen.slug && (
+                      <figure class="tp-spec">
+                        <div class="tp-sheet h-package"><Listing slug={specimen.slug} class="tp-lst tp-code" /></div>
+                        <figcaption class="tp-from meta">{fromParts[0]}{fromParts[1] && <> <span class="nowrap">· {fromParts[1]}</span></>}</figcaption>
+                      </figure>
+                    )}
+                    {end && (
+                      <span class="tp-x">
+                        {end.partner.realm === 'writing'
+                          ? <><span class="tp-x-k">Written up in:</span> {short(end.partner.title)}</>
+                          : <><span class="tp-x-k">The code:</span> <span class="meta">{end.partner.slug}</span></>}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <p class="tp-foot"><a class="tp-enter" href={realmHref(r)}>Enter {realm(r).name}<Px name="next" /></a></p>
+      </section>
+    ))}
+    {threads.length > 0 && <svg class="tp-threads" aria-hidden="true" focusable="false" data-threads={threads.map((_, k) => `t${k}`).join(' ')}></svg>}
+  </div>
+</div>
+
+<script>
+  import '../shared/client';
+  import './home';
+</script>

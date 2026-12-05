@@ -1,0 +1,206 @@
+---
+name: Pavlukhin Lab
+description: An engraved map of a lab in three realms (Art, Code, Writing), each with its own material, in one 1-bit printed world.
+colors:
+  paper: "#f7f0e4"
+  ink: "#2f1f15"
+  rubric: "#bf3513"
+  rubric-deep: "#a82e10"
+  rubric-on-ink: "#f0704a"
+  code-string: "#2d4a6e"
+  code-comment: "#6b5444"
+  chain: "oklch(0.915 0.022 80 / 0.24)"
+  fold: "oklch(0.255 0.03 52 / 0.16)"
+typography:
+  display:
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "clamp(2.75rem, 1rem + 5.4vw, 6rem)"
+    fontWeight: 400
+    lineHeight: 0.95
+    letterSpacing: "0.05em"
+    textTransform: uppercase
+  title:
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "clamp(2rem, 1.6rem + 1.2vw, 2.75rem)"
+    fontWeight: 500
+    lineHeight: 1.1
+  section:
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "clamp(2rem, 1.6rem + 1.2vw, 2.75rem)"
+    fontWeight: 400
+    fontStyle: italic
+    lineHeight: 1.1
+  lead:
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "1.375rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  body:
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "1.1875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "EB Garamond Variable, EB Garamond Fallback, serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "0.08em"
+    textTransform: uppercase
+  meta:
+    fontFamily: "IBM Plex Mono, Menlo, Consolas, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  code:
+    fontFamily: "IBM Plex Mono, Menlo, Consolas, monospace"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.6
+rounded:
+  none: "0"
+  coin: "50%"
+spacing:
+  s1: "0.25rem"
+  s2: "0.5rem"
+  s3: "0.75rem"
+  s4: "1rem"
+  s5: "1.5rem"
+  s6: "2rem"
+  s7: "3rem"
+  s8: "4.5rem"
+  s9: "6rem"
+  pad: "clamp(1rem, 4vw, 3rem)"
+  wide: "84rem"
+components:
+  masthead: "Wordmark (spaced caps) and one nav: Art · Code · Writing · About · Substack ↗. Its own row on phones; every link at least 44px."
+  map: "The home hero: a 1-bit engraved gravity chart. Three realm wells, contour lines on a 2px bit grid, year rings, dithered markers, threads and bridges, a cartouche and a legend."
+  door: "A bordered link, 'Enter Art →', at least 44px tall, with the pixel arrow. Ink fill on hover."
+  room: "One of three panels under the map, in its realm's material, holding its newest works."
+  plate: "A picture in a double plate mark. True colour at rest; enters once as its Atkinson print and dissolves to colour."
+  listing: "A README excerpt highlighted at build time in two-colour printing, with a hatched tractor margin."
+  viewer: "A dialog: the plate on two thirds, the label on one third. Deep-linked by hash; Back closes it; optional 'Run it live' embed."
+  wall-label: "A short rule, the title, the medium in italic and the date in mono, then the summary."
+---
+
+# Design System: Pavlukhin Lab
+
+## Overview
+
+The site is a map of a lab with three realms: **Art** (shaders, sketches, video, games), **Code** (open-source experiments, mostly around DSPy) and **Writing** (essays first published on Substack). The realms are kept apart, each in its own material, and the home page draws all three as one engraved chart.
+
+The owner's brief is "simple visuals, abstract/retro, meta-classic". It is met as a classic book crossed with 1-bit printing, in the spirit of a game like Return of the Obra Dinn. The retro lives in the **rendering**: dithered plates, hatching, the 2px bit grid and the dissolve between pages. It never lives in the type. Pixel and distressed fonts were tried and rejected.
+
+## Colors
+
+- **Paper** `#f7f0e4`: laid paper, with faint chain lines (`--chain`).
+- **Ink** `#2f1f15`: iron-gall ink, 14:1 on paper. All text, rules and plate marks.
+- **Rubric** `#bf3513`: the one red, 5:1. It marks only the newest work, the current place and a lit thread.
+  - Over the Code page's squared paper, use the deeper `#a82e10`, which holds 4.79:1 where grid lines cross.
+  - On the Art ink wall, use `#f0704a`, which reads 5:1.
+- **Code inks**, in listings only:
+  - keywords and numbers: deep rubric `#a82e10`;
+  - strings: italic blue-black `#2d4a6e`;
+  - comments: EB Garamond italic in `#6b5444`.
+
+  Every one reaches at least 4.5:1 on both papers.
+- **Media are shown in true colour at rest.** The 1-bit print is an entrance and an option, never a veil.
+
+### Named Rules
+- One red, and it means something: newest, here, or lit.
+- Realm materials: Art is the ink wall (paper-coloured type on ink), Code is squared engineering paper, Writing is laid paper.
+
+## Typography
+
+There are two families:
+- **EB Garamond Variable** for everything a person wrote.
+- **IBM Plex Mono** for everything a machine would write: dates, counts, addresses, install lines and code. Box-drawing glyphs are borrowed from a local mono at Plex's advance.
+
+The scale has six sizes:
+
+| Size | Desktop | Phone |
+|---|---|---|
+| small | 14 | 14 |
+| code | 15 | 13 |
+| body | 19 | 19 |
+| lead | 22 | 22 |
+| title | 43 | 32 |
+| display | 94 | 44 |
+
+### Hierarchy
+- **Display:** a realm's name, in caps tracked at 0.05em.
+- **Title:** a work. **Section:** a group of works, at the same size but in italic 400, so the two never collide.
+- **Lead:** blurbs, deks and work names in lists. **Body:** summaries and labels.
+- **Label:** caps at 0.08em. **Meta:** Plex.
+- A machine name (`dspy-repl`) is set in Plex with `font-size-adjust: ex-height 0.4`, so it matches the serif's x-height.
+
+### Named Rules
+- Measures are set in `em`, never Garamond `ch`, which runs about 25% wide. Use 27em for prose and deks.
+- On the ink wall, Garamond weights step up (440 for text, 540 for strong) with 0.005em tracking. Plex stays at 400 and 500.
+- Curly quotes are applied at render time.
+- A metric-matched Times fallback avoids reflow while the fonts load. Three faces are preloaded.
+
+## Layout
+
+- **Width:** `min(100% - 2 × pad, 84rem)`.
+- **Spacing:** one scale, `s1` to `s9`.
+- **Home:** the map takes the first screen, `min(100svh − masthead, 52rem)`. The three rooms sit below it: one grid of three on desktop, stacked once on phones.
+- **Art:** each district (Shaders, Sketches, Video, Games) opens with one print hung large beside its wall label, then pairs hung larger and smaller. Only real pictures hang large.
+- **Code:** a ruled specimen sheet on squared paper, in two columns on desktop.
+- **Writing:** two essays alternate sides like an open book.
+
+## Elevation & Depth
+
+The interface is flat paper, with no shadows on the page. The one soft shadow is the fold inside the viewer (`--fold`).
+
+## Shapes
+
+Rectangles with square corners throughout. The only round shapes are the coin markers on the map. Rules sit on the 2px bit grid: the thick-and-thin rule (`--tt`) and dot leaders (`--dots`).
+
+## Components
+
+### Masthead
+The wordmark "PAVLUHIN LAB" in spaced caps, plus one nav: Art · Code · Writing · About · Substack ↗. The current page is in rubric and underlined. The wordmark prints in once, through dither, on the home page only.
+
+### The Map (signature)
+- **Field:** the potential of three realm masses plus a small mass for each work, drawn as 1-bit contour lines at 2px per bit. It has 9 levels with every 4th bolder, and the paper is cleared under all lettering.
+- **Placement:** a work's distance from its realm's core is its age, one dotted year ring per year.
+- **Markers:** Art works are dithered coins, Code works are slips of their real listing, essays are dog-eared pages.
+- **Labels:** all 21 titles are shown on desktop; on phones, the newest per realm.
+- **Threads and bridges:** threads (dotted, rubric when lit) join works that are about each other. Bridges (dashed) point to a work's second realm.
+- **Pointer:** the pointer is a small test mass that bends the field. It is off on touch screens and under reduced motion.
+- **Reaching works:** every marker is a real link to its work, and a "List all 21 works" disclosure sits under the map.
+
+### Door
+A bordered link with the pixel arrow, at least 44px tall, filled with ink on hover. This is the only button style that leads somewhere.
+
+### Plate
+A double plate mark around the picture. The picture shows in true colour. The first time it scrolls into view, it holds its Atkinson print for 420ms, then dissolves bottom-up to colour over 700ms. With reduced motion, the picture is colour at once.
+
+### Listing
+- Highlighted at build time with Shiki and a custom "two-colour printing" theme.
+- Line numbers appear at full size.
+- Lines wrap only at punctuation, with a hanging indent.
+
+### Viewer
+- **Layout:** a `<dialog>`, with the plate on two thirds and the label on one third.
+- **Navigation:** ←/→ turn the leaves within the realm, and the hash deep-links a work. Back closes the viewer, and focus returns to the work that opened it.
+- **Live works:** "Run it live" loads an embed only when clicked, and names its host first. Shadertoy and YouTube can be embedded; OpenProcessing works are links only. An "Open on {host} ↗" link always sits next to Stop.
+
+### Between pages
+A cross-document View Transition dissolves the next page in through an 8×8 Bayer mask at 2px per bit, over about 360ms. It runs only during navigation, and is off under reduced motion.
+
+## Do's and Don'ts
+
+### Do:
+- Keep the realms apart. A work lives in one realm; links between realms are threads (for example "The code: dspy-repl") and bridges drawn on the map.
+- Show media readable at rest, on every device. Nothing depends on hover.
+- Use real works, dates, numbers and links only; never invent facts.
+- Keep every tap target at least 44px, keep focus visible, and respect reduced motion everywhere.
+
+### Don't:
+- Don't use pixel, distressed or blackletter fonts, or small caps (the fonts don't have them).
+- Don't use glyph icons. Marks are drawn bitmaps (`Px`).
+- Don't use card chrome, pills, eyebrows or kickers.
+- Don't use a second red, or red for decoration.
+- Don't put dithering on text, or leave a picture as only a 1-bit print with no way to colour.

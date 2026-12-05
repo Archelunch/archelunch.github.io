@@ -1,0 +1,41 @@
+---
+/** The About footer of every Atlas page: who, Substack first, the channels, one imprint line. */
+import Px from './Px.astro';
+
+const channels = [
+  { label: 'GitHub', note: 'Archelunch', href: 'https://github.com/Archelunch', me: true },
+  { label: 'X', note: '@mike_pavlukhin', href: 'https://x.com/mike_pavlukhin', me: true },
+  { label: 'LinkedIn', note: 'mpavlukhin', href: 'https://www.linkedin.com/in/mpavlukhin/', me: true },
+  { label: 'Email', note: 'michael@pavlukhinlab.com', href: 'mailto:michael@pavlukhinlab.com', me: false },
+  { label: 'RSS', note: '/rss.xml', href: '/rss.xml', me: false },
+];
+const thisYear = new Date().getFullYear();
+---
+<footer class="about" id="about" aria-labelledby="about-head">
+  <h2 class="title sec-head" id="about-head">About</h2>
+  <p class="bio">
+    I’m Michael Pavlukhin. I write shaders, make video art and small games, build open-source
+    experiments around DSPy, and write about what I learn along the way. By day I am Principal
+    Architect at Egzakta AI Lab.
+  </p>
+
+  <ul class="chan" aria-label="Channels">
+    <li class="chan-main">
+      <a href="https://meandnotes.substack.com" rel="me">
+        <span class="chan-l">Subscribe on Substack<Px name="out" /></span>
+        <span class="chan-note">essays by email</span>
+      </a>
+    </li>
+    {channels.map((c) => (
+      <li>
+        <a href={c.href} rel={c.me ? 'me' : undefined}>
+          <span class="chan-l">{c.label}</span>
+          <span class="ldr" aria-hidden="true"></span>
+          <span class="chan-note meta">{c.note}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <p class="imprint">Plates dithered in your browser by Atkinson’s method · built with Astro · © {thisYear} Michael Pavlukhin</p>
+</footer>

@@ -1,0 +1,99 @@
+/*
+ * WRITING: the reading room. Laid paper and nothing to sort: two essays, each set large as an
+ * entry facing its plate, the plates alternating sides like the leaves of an open book. The
+ * plate is the essay's own figure, or, with none, its first sentence at display size.
+ */
+.room {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s8) auto 0;
+  display: grid;
+  gap: var(--s9);
+}
+
+.essay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+}
+.essay .plate-box { aspect-ratio: 3 / 2; }
+.essay.has-quote .plate-box { aspect-ratio: 4 / 3; }
+/* the fiction table is read from its top-left corner, where its titles start */
+.essay:not(.has-quote) .pic { object-position: left top; }
+/* the first sentence, pulled: no frame of its own, only paper on the hatching */
+.essay .cart.is-quote {
+  max-width: 82%;
+  padding: var(--s4) var(--s5) var(--s5);
+  text-align: left;
+}
+.essay .cart.is-quote .cart-big::before { content: '“'; }
+.essay .cart.is-quote .cart-big::after { content: '”'; }
+
+.essay-text { min-width: 0; }
+.essay-title { margin-top: var(--s3); }
+.dek {
+  margin-top: var(--s4);
+  max-width: 27em;
+  font-size: var(--lead);
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  margin-top: var(--s5);
+  padding: 0 var(--s4);
+  border: 2px solid var(--ink);
+  font-weight: var(--w-strong);
+  text-decoration: none;
+}
+.read:hover { background: var(--ink); color: var(--paper); }
+.read .px { width: 12px; height: 12px; margin-left: 0.5em; }
+.thread { margin-top: var(--s3); }
+.thread .xref { display: inline; }
+.thread .xref .seg { white-space: nowrap; }
+.xref-k { font-style: italic; }
+/* the subscription stands on its own below the essays; About need not offer it twice */
+.realm-writing .chan-main { display: none; }
+
+@media (min-width: 1000px) {
+  .essay {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--s8);
+    align-items: center;
+  }
+  .essay.mirror { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .essay.mirror .essay-plate { grid-column: 2; grid-row: 1; }
+  .essay.mirror .essay-text { grid-column: 1; grid-row: 1; }
+}
+
+/* the subscription: one broad ruled panel, the whole of it a link */
+.subscribe {
+  width: min(100% - 2 * var(--pad), var(--wide));
+  margin: var(--s9) auto 0;
+}
+.sub-link {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s7) var(--s5);
+  border: 6px double var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+.sub-link:hover { background: var(--ink); color: var(--paper); }
+.sub-title .px { width: 18px; height: 18px; margin-left: 0.3em; vertical-align: 0.1em; }
+.sub-note { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; }
+
+@media (max-width: 639px) {
+  .room { margin-top: var(--s7); gap: var(--s8); }
+  /* the table close enough to read: square */
+  .essay:not(.has-quote) .plate-box { aspect-ratio: 1 / 1; }
+  .essay .cart.is-quote { max-width: 88%; padding: var(--s3) var(--s4) var(--s4); }
+  .essay .cart.is-quote .cart-big { font-size: var(--title); }
+  .subscribe { margin-top: var(--s8); }
+  .sub-link { padding: var(--s6) var(--s4); }
+  .sub-note { flex-direction: column; align-items: center; gap: var(--s1); }
+  .sub-note .sep { display: none; }
+}
